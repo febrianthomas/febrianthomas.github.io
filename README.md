@@ -52,7 +52,7 @@ flowchart LR
 | UI & Icons | Radix UI (`@radix-ui/react-dialog` `^1.3.1`), `lucide-react` (`^1.70.0`), `simple-icons` (`^16.37.0`) | Accessible modal/confirmation dialogs and UI/brand icons |
 | Motion & Audio | `motion` (`^14.10.1`), `lenis` (`^1.3.27`), `use-sound` (`^5.0.0`) | Reduced-motion-aware animations, smooth scroll, and audio feedback |
 | Media Processing | `gifsicle-wasm-browser` (`^1.5.19`) | Client-side GIF compression alongside Canvas static-image WebP conversion |
-| Testing & Deploy | Vitest (`^5.1.2`), React Testing Library (`^16.3.3`), `jsdom` (`^31.2.0`), `gh-pages` (`6.3.0`) | Unit, API, and React UI tests (`tests/*.test.{ts,tsx}`) and `gh-pages` publishing |
+| Testing & Deploy | Vitest (`^5.1.2`), React Testing Library (`^16.3.3`), `jsdom` (`^31.2.0`), `gh-pages` (`6.3.0`) | Unit, API, and React UI tests (`tests/**/*.test.{ts,tsx}`) and `gh-pages` publishing |
 
 ## 🚀 Getting Started
 
@@ -151,7 +151,7 @@ Alternatively, build and publish `out/` to the `gh-pages` branch locally with `n
 ├── supabase/
 │   ├── migrations/                      # Ordered SQL migrations for posts, storage, and support_buttons
 │   └── tests/                           # Transactional SQL RLS and schema verification scripts
-├── tests/                               # Vitest unit, API, and UI tests (*.test.{ts,tsx}) + setup.ts
+├── tests/                               # Vitest unit, API, and UI tests (**/*.test.{ts,tsx}) + setup.ts
 ├── .env.example                         # Required NEXT_PUBLIC_* environment variable template
 ├── next.config.ts                       # Static export configuration (output: "export")
 ├── package.json                         # Dependencies and npm scripts
