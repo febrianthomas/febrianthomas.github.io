@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MAX_POST_BODY_LENGTH } from "@/constants/post";
-import { parsePostTags, validatePostInput } from "@/lib/post-form";
+import { extractPostFormValues, validatePostInput } from "@/lib/post-form";
 import { optimizePostImage, postImageExtension } from "@/lib/post-image";
 import {
   InlineImageCleanupError,
@@ -24,6 +24,19 @@ import { getSupabase } from "@/lib/supabase";
 import type { PostEditorValue } from "@/ui/components/PostEditor/PostEditor";
 
 type PostText = typeof text.post;
+
+function mapPostSubmitError(submitError: unknown, isEditing: boolean, t: PostText) {
+  if (submitError instanceof InlineImageLimitError) return t.contentImagesLimit;
+  if (submitError instanceof Error && submitError.message === "Post content too long") return t.bodyTooLong;
+  if (
+    submitError instanceof PostImageUncertainError ||
+    submitError instanceof PostUpdateUncertainError ||
+    submitError instanceof InlineImageCleanupError
+  ) {
+    return t.imageCleanupUncertain;
+  }
+  return isEditing ? t.editError : t.publishError;
+}
 
 type UsePostDialogOptions = {
   postId?: string;
@@ -137,14 +150,10 @@ export function usePostDialog({ postId, onSaved, t }: UsePostDialogOptions) {
     event.preventDefault();
     if (imageError) return;
 
-    const form = new FormData(event.currentTarget);
-    const title = String(form.get("title") ?? "").trim();
-    const description = String(form.get("description") ?? "").trim();
+    const { title, description, imageAlt, imageCaption, tags, featured } = extractPostFormValues(
+      new FormData(event.currentTarget),
+    );
     const body = content.document;
-    const imageAlt = String(form.get("imageAlt") ?? "").trim();
-    const imageCaption = String(form.get("imageCaption") ?? "").trim();
-    const tags = parsePostTags(String(form.get("tags") ?? ""));
-    const featured = form.get("featured") === "on";
 
     const validationError = validatePostInput({
       title,
@@ -239,19 +248,7 @@ export function usePostDialog({ postId, onSaved, t }: UsePostDialogOptions) {
           return;
         }
       }
-      setError(
-        submitError instanceof InlineImageLimitError
-          ? t.contentImagesLimit
-          : submitError instanceof Error && submitError.message === "Post content too long"
-            ? t.bodyTooLong
-            : submitError instanceof PostImageUncertainError ||
-                submitError instanceof PostUpdateUncertainError ||
-                submitError instanceof InlineImageCleanupError
-              ? t.imageCleanupUncertain
-              : postId
-                ? t.editError
-                : t.publishError,
-      );
+      setError(mapPostSubmitError(submitError, Boolean(postId), t));
     } finally {
       setPending(false);
     }

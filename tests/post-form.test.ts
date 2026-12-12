@@ -1,9 +1,27 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { MAX_POST_BODY_LENGTH, MAX_POST_TAG_LENGTH, MAX_POST_TAGS } from "@/constants/post";
-import { arePostTagsValid, isValidUuid, parsePostTags, validatePostInput } from "@/lib/post-form";
+import { arePostTagsValid, extractPostFormValues, isValidUuid, parsePostTags, validatePostInput } from "@/lib/post-form";
 
 describe("post form validation", () => {
+  it("extracts and normalizes FormData values", () => {
+    const form = new FormData();
+    form.set("title", "  Hello  ");
+    form.set("description", "  Notes  ");
+    form.set("imageAlt", "  Alt  ");
+    form.set("imageCaption", "  Caption  ");
+    form.set("tags", " Art, sketch , art ");
+    form.set("featured", "on");
+
+    expect(extractPostFormValues(form)).toEqual({
+      title: "Hello",
+      description: "Notes",
+      imageAlt: "Alt",
+      imageCaption: "Caption",
+      tags: ["art", "sketch"],
+      featured: true,
+    });
+  });
   it("validates UUIDs and rejects malformed values", () => {
     expect(isValidUuid("123e4567-e89b-12d3-a456-426614174000")).toBe(true);
     expect(isValidUuid("123E4567-E89B-12D3-A456-426614174000")).toBe(true);

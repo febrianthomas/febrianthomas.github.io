@@ -23,7 +23,18 @@ export function arePostTagsValid(tags: string[]): boolean {
   return tags.length <= MAX_POST_TAGS && tags.every((tag) => tag.length <= MAX_POST_TAG_LENGTH);
 }
 
-export type PostFormValidationError = "tagsInvalid" | "requiredFields" | "bodyTooLong" | "imageInvalid";
+type PostFormValidationError = "tagsInvalid" | "requiredFields" | "bodyTooLong" | "imageInvalid";
+
+export function extractPostFormValues(form: FormData) {
+  return {
+    title: String(form.get("title") ?? "").trim(),
+    description: String(form.get("description") ?? "").trim(),
+    imageAlt: String(form.get("imageAlt") ?? "").trim(),
+    imageCaption: String(form.get("imageCaption") ?? "").trim(),
+    tags: parsePostTags(String(form.get("tags") ?? "")),
+    featured: form.get("featured") === "on",
+  };
+}
 
 export function validatePostInput(input: {
   title: string;

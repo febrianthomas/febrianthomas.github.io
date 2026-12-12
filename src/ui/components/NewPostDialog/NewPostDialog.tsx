@@ -3,16 +3,11 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pencil, Plus, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { INPUT_FIELD_CLASS } from "@/constants/ui";
 import { usePostDialog } from "@/hooks/use-post-dialog";
 import type { PublishedPost } from "@/lib/posts";
 import { Button } from "@/ui/components/Button/Button";
-import { CoverImageDropzone } from "@/ui/components/CoverImageDropzone/CoverImageDropzone";
 import { useLanguage } from "@/ui/components/LanguageProvider/LanguageProvider";
-import { LoadingIndicator } from "@/ui/components/LoadingIndicator/LoadingIndicator";
-import { PostEditor } from "@/ui/components/PostEditor/PostEditor";
-
-const fieldClass = `mt-2 px-4 py-3 text-base ${INPUT_FIELD_CLASS}`;
+import { PostDialogForm } from "@/ui/components/NewPostDialog/PostDialogForm";
 
 export function NewPostDialog({
   postId,
@@ -28,31 +23,10 @@ export function NewPostDialog({
   const { text } = useLanguage();
   const t = text.post;
   const reducedMotion = useReducedMotion();
-  const {
-    open,
-    pending,
-    error,
-    image,
-    original,
-    loadingPost,
-    removeImage,
-    savedWarning,
-    preview,
-    imageError,
-    setImageError,
-    setContent,
-    addContentImage,
-    selectImage,
-    handleOpenChange,
-    handleBodyChange,
-    handleRemoveImage,
-    handleSubmit,
-  } = usePostDialog({ postId, onSaved, t });
-
-  const hasCoverImage = Boolean(image || (original?.image_path && !removeImage));
+  const dialog = usePostDialog({ postId, onSaved, t });
 
   return (
-    <Dialog.Root open={open} onOpenChange={handleOpenChange}>
+    <Dialog.Root open={dialog.open} onOpenChange={dialog.handleOpenChange}>
       <Dialog.Trigger asChild>
         {postId ? (
           <button
@@ -78,10 +52,10 @@ export function NewPostDialog({
           <Dialog.Content
             asChild
             onEscapeKeyDown={(event) => {
-              if (pending) event.preventDefault();
+              if (dialog.pending) event.preventDefault();
             }}
             onPointerDownOutside={(event) => {
-              if (pending) event.preventDefault();
+              if (dialog.pending) event.preventDefault();
             }}
           >
             <motion.div
@@ -96,7 +70,7 @@ export function NewPostDialog({
                 <Dialog.Close asChild>
                   <button
                     type="button"
-                    disabled={pending}
+                    disabled={dialog.pending}
                     aria-label={t.close}
                     className="flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:hover:bg-zinc-800"
                   >
@@ -107,105 +81,30 @@ export function NewPostDialog({
               <Dialog.Description className="mt-3 text-lg leading-7 text-zinc-600 dark:text-zinc-300">
                 {postId ? t.editDescription : t.createDescription}
               </Dialog.Description>
-              {postId && !original ? (
+              {postId && !dialog.original ? (
                 <p role="status" className="mt-7">
-                  {loadingPost ? t.loading : error}
+                  {dialog.loadingPost ? t.loading : dialog.error}
                 </p>
               ) : (
-                <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-                  <div>
-                    <label htmlFor="post-title" className="block text-sm">
-                      {t.titleLabel}
-                    </label>
-                    <input id="post-title" name="title" defaultValue={original?.title} required maxLength={120} className={fieldClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="post-description" className="block text-sm">
-                      {t.descriptionLabel}
-                    </label>
-                    <textarea id="post-description" name="description" defaultValue={original?.description} required maxLength={240} rows={3} className={fieldClass} />
-                  </div>
-                  <div>
-                    <label htmlFor="post-tags" className="block text-sm">
-                      {t.tagsLabel}
-                    </label>
-                    <input id="post-tags" name="tags" defaultValue={original?.tags.join(", ")} aria-describedby="post-tags-help" className={fieldClass} />
-                    <p id="post-tags-help" className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
-                      {t.tagsHelp}
-                    </p>
-                  </div>
-                  <label className="flex min-h-11 items-center gap-3 text-sm">
-                    <input type="checkbox" name="featured" defaultChecked={original?.featured} className="size-5 accent-orange-600" />
-                    {t.featuredLabel}
-                  </label>
-                  <div>
-                    <p id="post-body-label" className="block text-sm">
-                      {t.bodyLabel}
-                    </p>
-                    <PostEditor
-                      initialPost={original}
-                      onReady={setContent}
-                      onChange={handleBodyChange}
-                      onImage={addContentImage}
-                      disabled={pending || savedWarning}
-                    />
-                    <p id="post-link-help" className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
-                      {t.linkHelp}
-                    </p>
-                  </div>
-                  <CoverImageDropzone
-                    pending={pending}
-                    image={image}
-                    preview={preview}
-                    existingImagePath={original?.image_path}
-                    removeImage={removeImage}
-                    imageError={imageError}
-                    onSelect={selectImage}
-                    onError={setImageError}
-                    onRemove={handleRemoveImage}
-                    labels={t}
-                  />
-                  {hasCoverImage && (
-                    <div>
-                      <label htmlFor="post-image-alt" className="block text-sm">
-                        {t.imageAltLabel}
-                      </label>
-                      <input
-                        id="post-image-alt"
-                        name="imageAlt"
-                        defaultValue={original?.image_alt ?? ""}
-                        maxLength={300}
-                        aria-describedby="post-image-alt-help"
-                        className={fieldClass}
-                      />
-                      <p id="post-image-alt-help" className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
-                        {t.imageAltHelp}
-                      </p>
-                    </div>
-                  )}
-                  {hasCoverImage && (
-                    <div>
-                      <label htmlFor="post-image-caption" className="block text-sm">
-                        {t.captionLabel}
-                      </label>
-                      <input
-                        id="post-image-caption"
-                        name="imageCaption"
-                        defaultValue={original?.image_caption ?? ""}
-                        maxLength={300}
-                        className={fieldClass}
-                      />
-                    </div>
-                  )}
-                  {error && (
-                    <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-                      {error}
-                    </p>
-                  )}
-                  <Button type="submit" disabled={pending || savedWarning} className="min-h-11 rounded-xl!">
-                    {pending ? <LoadingIndicator label={postId ? t.saving : t.publishing} /> : postId ? t.saveChanges : t.publish}
-                  </Button>
-                </form>
+                <PostDialogForm
+                  isEditing={Boolean(postId)}
+                  original={dialog.original}
+                  pending={dialog.pending}
+                  savedWarning={dialog.savedWarning}
+                  error={dialog.error}
+                  image={dialog.image}
+                  preview={dialog.preview}
+                  removeImage={dialog.removeImage}
+                  imageError={dialog.imageError}
+                  t={t}
+                  onSubmit={dialog.handleSubmit}
+                  onReady={dialog.setContent}
+                  onBodyChange={dialog.handleBodyChange}
+                  onAddContentImage={dialog.addContentImage}
+                  onSelectImage={dialog.selectImage}
+                  onImageError={dialog.setImageError}
+                  onRemoveImage={dialog.handleRemoveImage}
+                />
               )}
             </motion.div>
           </Dialog.Content>

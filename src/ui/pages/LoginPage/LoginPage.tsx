@@ -9,6 +9,8 @@ import { Button } from "@/ui/components/Button/Button";
 import { useLanguage } from "@/ui/components/LanguageProvider/LanguageProvider";
 
 const inputClass = `h-11 px-3.5 text-sm ${INPUT_FIELD_CLASS}`;
+const errorAlertClass =
+  "rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm leading-6 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300";
 
 export default function LoginPage() {
   const { text } = useLanguage();
@@ -84,10 +86,7 @@ export default function LoginPage() {
                 {text.login.description}
               </p>
               {missingConfig && (
-                <p
-                  role="alert"
-                  className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm leading-6 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
-                >
+                <p role="alert" className={`mt-4 ${errorAlertClass}`}>
                   {text.login.missingConfig} <code>.env.local</code>.
                 </p>
               )}
@@ -133,10 +132,7 @@ export default function LoginPage() {
                   </div>
                 </div>
                 {message && (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm leading-6 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
-                  >
+                  <p role="alert" className={errorAlertClass}>
                     {message}
                   </p>
                 )}

@@ -20,7 +20,7 @@ export type PublishedPost = {
 };
 
 export type PostSummary = Pick<PublishedPost, "id" | "title" | "description" | "image_path" | "image_alt" | "created_at" | "tags" | "featured" | "body" | "body_format" | "inline_image_paths">;
-export type PostDetails = Pick<PublishedPost, "title" | "description" | "body" | "body_format" | "image_alt" | "image_caption" | "tags" | "featured" | "inline_image_paths">;
+type PostDetails = Pick<PublishedPost, "title" | "description" | "body" | "body_format" | "image_alt" | "image_caption" | "tags" | "featured" | "inline_image_paths">;
 
 export class PostImageUncertainError extends Error {}
 
