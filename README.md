@@ -51,7 +51,7 @@ flowchart LR
 | UI & Icons | Radix UI (`@radix-ui/react-dialog` `^1.3.1`, `@radix-ui/react-alert-dialog` `^1.2.1`), `lucide-react` (`^1.70.0`), `simple-icons` (`^16.37.0`) | Accessible modal/confirmation dialogs and UI/brand icons |
 | Motion & Audio | `motion` (`^14.10.1`), `lenis` (`^1.3.27`), `use-sound` (`^5.0.0`) | Reduced-motion-aware animations, smooth scroll, and audio feedback |
 | Media Processing | `gifsicle-wasm-browser` (`^1.5.19`) | Client-side GIF compression alongside Canvas static-image WebP conversion |
-| Testing & Deploy | Node.js Test Runner (`node --test`), `gh-pages` (`6.3.0`) | Unit tests (`tests/*.test.mjs`) and `gh-pages` branch publishing |
+| Testing & Deploy | Vitest (`^5.1.2`), React Testing Library (`^16.3.3`), `jsdom` (`^31.2.0`), `gh-pages` (`6.3.0`) | Unit, API, and React UI tests (`tests/*.test.{ts,tsx}`) and `gh-pages` branch publishing |
 
 ## 🚀 Getting Started
 
@@ -86,7 +86,9 @@ Restart the dev server after editing `.env.local`. Static builds succeed without
 npm run dev        # Start the Next.js development server
 npm run build      # Export the static site to out/
 npm run typecheck  # Run TypeScript typechecking (tsc --noEmit)
-npm test           # Run Node.js unit tests (tests/*.test.mjs)
+npm test           # Run Vitest unit and UI tests (tests/*.test.{ts,tsx})
+npm run test:watch # Run Vitest in interactive watch mode
+npm run test:coverage # Run Vitest with V8 code coverage report
 npm run predeploy  # Automatically runs npm run build before deploy
 npm run deploy     # Publish out/ to the gh-pages branch (--nojekyll)
 ```
@@ -103,10 +105,11 @@ Apply the SQL migrations in `supabase/migrations/` in chronological order, enabl
 
 ## 🧪 Testing
 
-Run the Node.js unit test suite (`tests/*.test.mjs`), covering localization key parity (`en.json` vs `id.json`), post validation, image optimization/inline image cleanup, update/delete safety, search/sorting, YouTube URL sanitization, and Supabase client setup:
+Run the Vitest unit and React Testing Library UI suite (`tests/*.test.{ts,tsx}`), covering localization key parity (`en.json` vs `id.json`), post validation, image optimization/inline image cleanup, update/delete safety, search/sorting, YouTube URL sanitization, Supabase API wrappers, and interactive page/component flows:
 
 ```bash
 npm test
+npm run test:coverage
 ```
 
 Database RLS and constraint verification scripts live in `supabase/tests/` (`posts_rls.sql`, `post_features.sql`, `inline_images.sql`, `support_buttons_rls.sql`) and roll back all test rows at the end of each transaction.
@@ -147,10 +150,11 @@ Alternatively, publish `out/` directly to the `gh-pages` branch with `npm run de
 ├── supabase/
 │   ├── migrations/                      # Ordered SQL migrations for posts, storage, and support_buttons
 │   └── tests/                           # Transactional SQL RLS and schema verification scripts
-├── tests/                               # Node.js unit tests (*.test.mjs)
+├── tests/                               # Vitest unit, API, and UI tests (*.test.{ts,tsx}) + setup.ts
 ├── .env.example                         # Required NEXT_PUBLIC_* environment variable template
 ├── next.config.ts                       # Static export configuration (output: "export")
-└── package.json                         # Dependencies and npm scripts
+├── package.json                         # Dependencies and npm scripts
+└── vitest.config.ts                     # Vitest + React Testing Library + jsdom configuration
 ```
 
 ## 📄 License
