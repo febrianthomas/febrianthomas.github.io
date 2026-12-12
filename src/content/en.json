@@ -1,14 +1,13 @@
 {
   "site": {
     "name": "febrianthomas",
-    "description": "Portfolio, illustrations, and notes by Febrian Thomas.",
+    "description": "Illustrations, animations, and notes by Febrian Thomas.",
     "copyright": "© febrianthomas - 2026",
     "brand": "febrianthomas."
   },
   "navigation": {
     "label": "Main navigation",
     "home": "Home",
-    "portfolio": "Portfolio",
     "post": "Posts",
     "about": "About",
     "signIn": "Sign in",
@@ -171,43 +170,6 @@
         }
       ]
     }
-  },
-  "portfolio": {
-    "title": "Portfolio.",
-    "eyebrow": "Selected work",
-    "description": "A collection of illustrations, animations, and projects I’ve brought to life.",
-    "itemLabel": "Project",
-    "addPost": "Add project",
-    "editPost": "Edit project",
-    "editTitle": "Edit project",
-    "editDescription": "Update your project and choose whether to keep, replace, or remove its image.",
-    "editImageCleanupError": "The project was saved, but its old image could not be removed. Please check Supabase Storage.",
-    "deletePost": "Delete project",
-    "deleteTitle": "Delete this project?",
-    "deleteDescription": "This permanently deletes the project and its uploaded images.",
-    "deleteImageError": "The project was deleted, but its image could not be removed. Please try again, or check Supabase Storage.",
-    "createTitle": "Add a project",
-    "createDescription": "Your project will be visible to everyone after you publish it.",
-    "bodyLabel": "Project content",
-    "bodyTooLong": "Project content is too long. Please shorten it and try again.",
-    "contentImagesLimit": "You can add up to 20 images inside a project.",
-    "imageCleanupUncertain": "The project couldn’t be confirmed. Check your projects before retrying; an uploaded image may remain in storage.",
-    "featuredLabel": "Feature this project",
-    "search": "Search my work",
-    "searchPlaceholder": "Search my work…",
-    "noSearchResults": "No projects match your search.",
-    "previousPost": "Previous project",
-    "nextPost": "Next project",
-    "navigationLabel": "Project navigation",
-    "emptyTitle": "No projects yet.",
-    "emptyDescription": "My next creation is still taking shape. Stay tuned!",
-    "publish": "Publish project",
-    "publishError": "Could not publish the project. Check that you’re signed in with the site owner account and try again.",
-    "editError": "Could not save the project. It may have changed; close and reopen it before trying again.",
-    "deleteError": "Could not delete the project. Please try again.",
-    "notFound": "Project not found.",
-    "loadError": "Projects couldn’t be loaded. Please try again later.",
-    "backToPosts": "Back to portfolio"
   },
   "post": {
     "title": "Posts.",

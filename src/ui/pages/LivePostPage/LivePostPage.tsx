@@ -8,9 +8,8 @@ import Markdown from "react-markdown";
 import { ALLOWED_MARKDOWN_ELEMENTS } from "@/constants/post";
 import { TAG_BADGE_CLASS } from "@/constants/ui";
 import { isValidUuid } from "@/lib/post-form";
-import { kindPath, kindText } from "@/lib/post-kind";
 import { adjacentPosts, formatPostDate } from "@/lib/post-list";
-import { getPost, listPosts, postImageUrl, type PostKind, type PostSummary, type PublishedPost } from "@/lib/posts";
+import { getPost, listPosts, postImageUrl, type PostSummary, type PublishedPost } from "@/lib/posts";
 import { DeletePostButton } from "@/ui/components/DeletePostButton/DeletePostButton";
 import { ImageLightbox } from "@/ui/components/ImageLightbox/ImageLightbox";
 import { useLanguage } from "@/ui/components/LanguageProvider/LanguageProvider";
@@ -19,9 +18,9 @@ import { PageLoading } from "@/ui/components/PageLoading/PageLoading";
 import { PostContent } from "@/ui/components/PostContent/PostContent";
 import { SignedInOnly } from "@/ui/components/SignedInOnly/SignedInOnly";
 
-export function LivePostPage({ kind = "post" }: { kind?: PostKind }) {
+export function LivePostPage() {
   const { text, language } = useLanguage();
-  const t = kindText(kind, text);
+  const t = text.post;
   const router = useRouter();
   const [post, setPost] = useState<PublishedPost | null>(null);
   const [posts, setPosts] = useState<PostSummary[]>([]);
@@ -34,14 +33,14 @@ export function LivePostPage({ kind = "post" }: { kind?: PostKind }) {
       return;
     }
     let active = true;
-    getPost(id, kind).then((data) => {
+    getPost(id).then((data) => {
       if (!active) return;
       setPost(data);
       setStatus(data ? "ready" : "missing");
     }).catch(() => { if (active) setStatus("error"); });
-    listPosts(kind).then((data) => { if (active) setPosts(data); }).catch(() => {});
+    listPosts().then((data) => { if (active) setPosts(data); }).catch(() => {});
     return () => { active = false; };
-  }, [kind]);
+  }, []);
 
   const { previous, next } = adjacentPosts(posts, post?.id);
 
@@ -49,8 +48,8 @@ export function LivePostPage({ kind = "post" }: { kind?: PostKind }) {
     <main className="flex-1 px-6 sm:px-10">
       <article className="mx-auto max-w-3xl py-16 sm:py-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href={kindPath(kind)} className="inline-flex min-h-11 items-center text-sm text-zinc-600 underline underline-offset-4 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-zinc-300 dark:hover:text-white">← {t.backToPosts}</Link>
-          {post && <SignedInOnly><div className="flex items-center gap-1"><NewPostDialog kind={kind} postId={post.id} postTitle={post.title} onSaved={setPost} /><DeletePostButton kind={kind} post={post} onDeleted={() => router.push(kindPath(kind))} /></div></SignedInOnly>}
+          <Link href="/post/" className="inline-flex min-h-11 items-center text-sm text-zinc-600 underline underline-offset-4 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-zinc-300 dark:hover:text-white">← {t.backToPosts}</Link>
+          {post && <SignedInOnly><div className="flex items-center gap-1"><NewPostDialog postId={post.id} postTitle={post.title} onSaved={setPost} /><DeletePostButton post={post} onDeleted={() => router.push("/post/")} /></div></SignedInOnly>}
         </div>
         {status === "loading" ? <PageLoading /> : status !== "ready" && <p role="status" className="mt-10 text-zinc-600 dark:text-zinc-300">{status === "missing" ? t.notFound : t.loadError}</p>}
         {post && (
@@ -72,7 +71,7 @@ export function LivePostPage({ kind = "post" }: { kind?: PostKind }) {
                 <div className="whitespace-pre-wrap wrap-break-word text-lg leading-8 text-zinc-700 dark:text-zinc-200">{post.body}</div>
               )}
             </div>
-            {(previous || next) && <nav aria-label={t.navigationLabel} className="mt-16 flex justify-between gap-6 border-t border-zinc-200 pt-6 dark:border-zinc-700">{previous ? <a href={`${kindPath(kind)}view/?id=${encodeURIComponent(previous.id)}`} aria-label={`${t.previousPost}: ${previous.title}`} title={`${t.previousPost}: ${previous.title}`} className="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-zinc-800"><ArrowLeft size={20} aria-hidden="true" /></a> : <span />}{next && <a href={`${kindPath(kind)}view/?id=${encodeURIComponent(next.id)}`} aria-label={`${t.nextPost}: ${next.title}`} title={`${t.nextPost}: ${next.title}`} className="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-zinc-800"><ArrowRight size={20} aria-hidden="true" /></a>}</nav>}
+            {(previous || next) && <nav aria-label={t.navigationLabel} className="mt-16 flex justify-between gap-6 border-t border-zinc-200 pt-6 dark:border-zinc-700">{previous ? <a href={`/post/view/?id=${encodeURIComponent(previous.id)}`} aria-label={`${t.previousPost}: ${previous.title}`} title={`${t.previousPost}: ${previous.title}`} className="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-zinc-800"><ArrowLeft size={20} aria-hidden="true" /></a> : <span />}{next && <a href={`/post/view/?id=${encodeURIComponent(next.id)}`} aria-label={`${t.nextPost}: ${next.title}`} title={`${t.nextPost}: ${next.title}`} className="flex size-11 items-center justify-center rounded-xl hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-zinc-800"><ArrowRight size={20} aria-hidden="true" /></a>}</nav>}
           </>
         )}
       </article>

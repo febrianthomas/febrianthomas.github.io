@@ -5,9 +5,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { INPUT_FIELD_CLASS, TAG_BADGE_CLASS } from "@/constants/ui";
 import { useSignedIn } from "@/hooks/use-signed-in";
-import { kindPath, kindText } from "@/lib/post-kind";
 import { formatPostDate, matchesPost, sortPosts } from "@/lib/post-list";
-import { listPosts, type PostKind, type PostSummary } from "@/lib/posts";
+import { listPosts, type PostSummary } from "@/lib/posts";
 import { DeletePostButton } from "@/ui/components/DeletePostButton/DeletePostButton";
 import { useLanguage } from "@/ui/components/LanguageProvider/LanguageProvider";
 import { NewPostDialog } from "@/ui/components/NewPostDialog/NewPostDialog";
@@ -15,9 +14,9 @@ import { PageLoading } from "@/ui/components/PageLoading/PageLoading";
 import { PostCard } from "@/ui/components/PostCard/PostCard";
 import { PostThumbnail } from "@/ui/components/PostThumbnail/PostThumbnail";
 
-export function LivePosts({ kind = "post" }: { kind?: PostKind }) {
+export function LivePosts() {
   const { text, language } = useLanguage();
-  const t = kindText(kind, text);
+  const t = text.post;
   const [posts, setPosts] = useState<PostSummary[] | null>(null);
   const [error, setError] = useState(false);
   const [query, setQuery] = useState("");
@@ -26,10 +25,10 @@ export function LivePosts({ kind = "post" }: { kind?: PostKind }) {
 
   useEffect(() => {
     let active = true;
-    listPosts(kind).then((data) => { if (active) setPosts(data); })
+    listPosts().then((data) => { if (active) setPosts(data); })
       .catch(() => { if (active) setError(true); });
     return () => { active = false; };
-  }, [kind]);
+  }, []);
 
   if (error) return <p role="status" className="text-sm text-zinc-600 dark:text-zinc-300">{t.loadError}</p>;
   if (posts === null) return <PageLoading />;
@@ -53,8 +52,8 @@ export function LivePosts({ kind = "post" }: { kind?: PostKind }) {
     {visible.length === 0 && <p role="status" className="text-zinc-600 dark:text-zinc-300">{t.noSearchResults}</p>}
     {visible.map((post) => (
     <PostCard key={post.id}>
-      {signedIn && <div className="absolute right-3 top-3 z-10 flex gap-2"><NewPostDialog kind={kind} postId={post.id} postTitle={post.title} compact onSaved={(updated) => setPosts((current) => current ? sortPosts(current.map((item) => item.id === updated.id ? updated : item)) : null)} /><DeletePostButton kind={kind} post={post} compact onDeleted={() => setPosts((current) => current?.filter((item) => item.id !== post.id) ?? null)} /></div>}
-      <Link href={`${kindPath(kind)}view/?id=${encodeURIComponent(post.id)}`} className="flex h-full flex-col sm:flex-row focus-visible:outline-2 focus-visible:outline-offset-4">
+      {signedIn && <div className="absolute right-3 top-3 z-10 flex gap-2"><NewPostDialog postId={post.id} postTitle={post.title} compact onSaved={(updated) => setPosts((current) => current ? sortPosts(current.map((item) => item.id === updated.id ? updated : item)) : null)} /><DeletePostButton post={post} compact onDeleted={() => setPosts((current) => current?.filter((item) => item.id !== post.id) ?? null)} /></div>}
+      <Link href={`/post/view/?id=${encodeURIComponent(post.id)}`} className="flex h-full flex-col sm:flex-row focus-visible:outline-2 focus-visible:outline-offset-4">
         <PostThumbnail imagePath={post.image_path} sizes="(min-width: 768px) 288px, (min-width: 640px) 256px, 100vw" className="shrink-0 sm:w-64 md:w-72" />
         <div className="flex min-w-0 flex-1 flex-col justify-center p-6 sm:p-7">
           <p className="text-xs uppercase tracking-[0.15em] text-zinc-500 dark:text-zinc-400">{t.itemLabel}</p>

@@ -5,7 +5,7 @@ import { removeUnlinkedImages } from "./post-inline-images.ts";
 
 export class PostUpdateUncertainError extends Error {}
 
-export async function updatePostRecord(client: SupabaseClient, original: { id: string; image_path: string | null; inline_image_paths: string[] }, values: { title: string; description: string; body: string; body_format: string; image_alt: string | null; image_caption: string | null; tags: string[]; featured: boolean; inline_image_paths: string[] }, image: File | null, removeImage: boolean, table: "posts" | "projects" = "posts") {
+export async function updatePostRecord(client: SupabaseClient, original: { id: string; image_path: string | null; inline_image_paths: string[] }, values: { title: string; description: string; body: string; body_format: string; image_alt: string | null; image_caption: string | null; tags: string[]; featured: boolean; inline_image_paths: string[] }, image: File | null, removeImage: boolean) {
   let newPath: string | null = null;
   if (image) {
     newPath = createPostImagePath(image);
@@ -17,7 +17,7 @@ export async function updatePostRecord(client: SupabaseClient, original: { id: s
     }
   }
   const imagePath = newPath ?? (removeImage ? null : original.image_path);
-  let query = client.from(table).update({ ...values, image_path: imagePath, image_alt: imagePath ? values.image_alt : null, image_caption: imagePath ? values.image_caption : null }).eq("id", original.id);
+  let query = client.from("posts").update({ ...values, image_path: imagePath, image_alt: imagePath ? values.image_alt : null, image_caption: imagePath ? values.image_caption : null }).eq("id", original.id);
   query = original.image_path ? query.eq("image_path", original.image_path) : query.is("image_path", null);
   let result;
   try {

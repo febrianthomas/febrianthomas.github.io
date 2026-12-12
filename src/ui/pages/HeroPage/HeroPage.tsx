@@ -42,8 +42,7 @@ export default function HeroPage() {
         </FadeSection>
         </Fragment>
       ))}
-      <HomePreview kind="portfolio" />
-      <HomePreview kind="post" />
+      <HomePreview />
     </main>
   );
 }

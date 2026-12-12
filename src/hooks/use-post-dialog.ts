@@ -11,29 +11,27 @@ import {
   prepareInlineImages,
   removeUnlinkedImages,
 } from "@/lib/post-inline-images";
-import { kindPath, kindText } from "@/lib/post-kind";
+import type text from "@/content/en.json";
 import { PostUpdateUncertainError } from "@/lib/post-update";
 import {
   createPost,
   getPost,
   PostImageUncertainError,
   updatePost,
-  type PostKind,
   type PublishedPost,
 } from "@/lib/posts";
 import { getSupabase } from "@/lib/supabase";
 import type { PostEditorValue } from "@/ui/components/PostEditor/PostEditor";
 
-type PostText = ReturnType<typeof kindText>;
+type PostText = typeof text.post;
 
 type UsePostDialogOptions = {
-  kind: PostKind;
   postId?: string;
   onSaved?: (post: PublishedPost) => void;
   t: PostText;
 };
 
-export function usePostDialog({ kind, postId, onSaved, t }: UsePostDialogOptions) {
+export function usePostDialog({ postId, onSaved, t }: UsePostDialogOptions) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -69,7 +67,7 @@ export function usePostDialog({ kind, postId, onSaved, t }: UsePostDialogOptions
     if (!open || !postId) return;
     let active = true;
     setLoadingPost(true);
-    getPost(postId, kind)
+    getPost(postId)
       .then((post) => {
         if (!active) return;
         setOriginal(post);
@@ -84,7 +82,7 @@ export function usePostDialog({ kind, postId, onSaved, t }: UsePostDialogOptions
     return () => {
       active = false;
     };
-  }, [open, postId, kind, t.loadError, t.notFound]);
+  }, [open, postId, t.loadError, t.notFound]);
 
   useEffect(() => {
     if (!image) return;
@@ -196,7 +194,6 @@ export function usePostDialog({ kind, postId, onSaved, t }: UsePostDialogOptions
           },
           image,
           removeImage,
-          kind,
         );
         onSaved?.(result.post);
         setOriginal(result.post);
@@ -225,11 +222,10 @@ export function usePostDialog({ kind, postId, onSaved, t }: UsePostDialogOptions
         },
         image ?? undefined,
         imageAlt,
-        kind,
       );
       setOpen(false);
       resetForm();
-      router.push(`${kindPath(kind)}view/?id=${encodeURIComponent(id)}`);
+      router.push(`/post/view/?id=${encodeURIComponent(id)}`);
     } catch (submitError) {
       if (
         uploaded.length &&

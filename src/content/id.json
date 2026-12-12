@@ -1,14 +1,13 @@
 {
   "site": {
     "name": "febrianthomas",
-    "description": "Portofolio, ilustrasi, dan catatan Febrian Thomas.",
+    "description": "Ilustrasi, animasi, dan catatan Febrian Thomas.",
     "copyright": "© febrianthomas - 2026",
     "brand": "febrianthomas."
   },
   "navigation": {
     "label": "Navigasi utama",
     "home": "Beranda",
-    "portfolio": "Portofolio",
     "post": "Tulisan",
     "about": "Tentang",
     "signIn": "Masuk",
@@ -171,43 +170,6 @@
         }
       ]
     }
-  },
-  "portfolio": {
-    "title": "Portofolio.",
-    "eyebrow": "Karya pilihan",
-    "description": "Kumpulan gambar, animasi, dan proyek yang pernah aku bikin.",
-    "itemLabel": "Proyek",
-    "addPost": "Tambah proyek",
-    "editPost": "Edit proyek",
-    "editTitle": "Edit proyek",
-    "editDescription": "Update proyekmu dan pilih mau menyimpan, mengganti, atau menghapus gambarnya.",
-    "editImageCleanupError": "Proyeknya udah tersimpan, tapi gambar lama nggak bisa dihapus. Cek Supabase Storage, ya.",
-    "deletePost": "Hapus proyek",
-    "deleteTitle": "Hapus proyek ini?",
-    "deleteDescription": "Proyek dan gambar yang di-upload bakal dihapus permanen.",
-    "deleteImageError": "Proyeknya udah terhapus, tapi gambarnya nggak bisa dihapus. Coba lagi atau cek Supabase Storage, ya.",
-    "createTitle": "Tambah proyek",
-    "createDescription": "Proyekmu bakal bisa dilihat semua orang setelah dipublish.",
-    "bodyLabel": "Isi proyek",
-    "bodyTooLong": "Isi proyek terlalu panjang. Persingkat dan coba lagi.",
-    "contentImagesLimit": "Kamu bisa menambahkan hingga 20 gambar di dalam proyek.",
-    "imageCleanupUncertain": "Belum yakin proyeknya tersimpan. Cek daftar proyek sebelum coba lagi; gambar yang di-upload mungkin masih tersimpan.",
-    "featuredLabel": "Unggulkan proyek ini",
-    "search": "Cari karyaku",
-    "searchPlaceholder": "Cari karyaku...",
-    "noSearchResults": "Nggak ada proyek yang cocok dengan pencarianmu.",
-    "previousPost": "Proyek sebelumnya",
-    "nextPost": "Proyek berikutnya",
-    "navigationLabel": "Navigasi proyek",
-    "emptyTitle": "Belum ada proyek.",
-    "emptyDescription": "Karya berikutnya masih dalam proses. Stay tuned!",
-    "publish": "Publikasikan proyek",
-    "publishError": "Proyeknya belum bisa dipublish. Pastikan kamu masuk pakai akun pemilik situs, lalu coba lagi.",
-    "editError": "Proyeknya belum bisa disimpan. Tutup dan buka lagi sebelum mencoba kembali.",
-    "deleteError": "Proyeknya belum bisa dihapus. Coba lagi, ya.",
-    "notFound": "Proyeknya nggak ketemu.",
-    "loadError": "Proyek belum bisa dimuat. Coba lagi nanti, ya.",
-    "backToPosts": "Kembali ke portofolio"
   },
   "post": {
     "title": "Tulisan.",

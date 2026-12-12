@@ -1,10 +1,7 @@
 import { POST_IMAGES_BUCKET } from "@/constants/post";
 import { getSupabase } from "@/lib/supabase";
-import { kindTable } from "@/lib/post-kind";
 import { createPostImagePath, optimizePostImage, postImageExtension } from "@/lib/post-image";
 import { updatePostRecord } from "@/lib/post-update";
-
-export type PostKind = "post" | "portfolio";
 
 export type PublishedPost = {
   id: string;
@@ -31,8 +28,8 @@ export function postImageUrl(path: string) {
   return getSupabase().storage.from(POST_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-export async function listPostPreviews(kind: PostKind) {
-  const { data, error } = await getSupabase().from(kindTable(kind))
+export async function listPostPreviews() {
+  const { data, error } = await getSupabase().from("posts")
     .select("id,title,description,image_path")
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false })
@@ -42,8 +39,8 @@ export async function listPostPreviews(kind: PostKind) {
   return data;
 }
 
-export async function listPosts(kind: PostKind = "post") {
-  const { data, error } = await getSupabase().from(kindTable(kind))
+export async function listPosts() {
+  const { data, error } = await getSupabase().from("posts")
     .select("id,title,description,image_path,image_alt,created_at,tags,featured,body,body_format,inline_image_paths")
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false })
@@ -52,21 +49,21 @@ export async function listPosts(kind: PostKind = "post") {
   return data as PostSummary[];
 }
 
-export async function getPost(id: string, kind: PostKind = "post") {
-  const { data, error } = await getSupabase().from(kindTable(kind))
+export async function getPost(id: string) {
+  const { data, error } = await getSupabase().from("posts")
     .select("id,title,description,body,body_format,created_at,updated_at,image_path,image_alt,image_caption,tags,featured,inline_image_paths").eq("id", id).maybeSingle();
   if (error) throw error;
   return data as PublishedPost | null;
 }
 
-export async function updatePost(original: PublishedPost, values: PostDetails, image: File | null, removeImage: boolean, kind: PostKind = "post") {
+export async function updatePost(original: PublishedPost, values: PostDetails, image: File | null, removeImage: boolean) {
   if (image && !postImageExtension(image)) throw new Error("Invalid image");
   const optimized = image ? await optimizePostImage(image) : null;
-  const result = await updatePostRecord(getSupabase(), original, values, optimized, removeImage, kindTable(kind));
+  const result = await updatePostRecord(getSupabase(), original, values, optimized, removeImage);
   return { post: result.post as PublishedPost, cleanupFailed: result.cleanupFailed };
 }
 
-export async function createPost(post: Pick<PublishedPost, "title" | "description" | "body" | "tags" | "featured" | "image_caption" | "inline_image_paths">, image?: File, imageAlt?: string, kind: PostKind = "post") {
+export async function createPost(post: Pick<PublishedPost, "title" | "description" | "body" | "tags" | "featured" | "image_caption" | "inline_image_paths">, image?: File, imageAlt?: string) {
   const supabase = getSupabase();
   let imagePath: string | null = null;
   if (image && !postImageExtension(image)) throw new Error("Invalid image");
@@ -87,7 +84,7 @@ export async function createPost(post: Pick<PublishedPost, "title" | "descriptio
 
   let result;
   try {
-    result = await supabase.from(kindTable(kind))
+    result = await supabase.from("posts")
       .insert({ ...post, image_caption: imagePath ? post.image_caption : null, body_format: "tiptap", image_path: imagePath, image_alt: imagePath ? imageAlt?.trim() || null : null })
       .select("id").single();
   } catch (error) {

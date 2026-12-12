@@ -5,8 +5,7 @@ import { Pencil, Plus, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { INPUT_FIELD_CLASS } from "@/constants/ui";
 import { usePostDialog } from "@/hooks/use-post-dialog";
-import { kindText } from "@/lib/post-kind";
-import type { PostKind, PublishedPost } from "@/lib/posts";
+import type { PublishedPost } from "@/lib/posts";
 import { Button } from "@/ui/components/Button/Button";
 import { CoverImageDropzone } from "@/ui/components/CoverImageDropzone/CoverImageDropzone";
 import { useLanguage } from "@/ui/components/LanguageProvider/LanguageProvider";
@@ -20,16 +19,14 @@ export function NewPostDialog({
   postTitle,
   onSaved,
   compact = false,
-  kind = "post",
 }: {
   postId?: string;
   postTitle?: string;
   onSaved?: (post: PublishedPost) => void;
   compact?: boolean;
-  kind?: PostKind;
 } = {}) {
   const { text } = useLanguage();
-  const t = kindText(kind, text);
+  const t = text.post;
   const reducedMotion = useReducedMotion();
   const {
     open,
@@ -50,7 +47,7 @@ export function NewPostDialog({
     handleBodyChange,
     handleRemoveImage,
     handleSubmit,
-  } = usePostDialog({ kind, postId, onSaved, t });
+  } = usePostDialog({ postId, onSaved, t });
 
   const hasCoverImage = Boolean(image || (original?.image_path && !removeImage));
 
