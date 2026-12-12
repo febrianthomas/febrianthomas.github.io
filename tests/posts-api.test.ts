@@ -122,6 +122,116 @@ describe("posts repository module", () => {
     ).rejects.toBeInstanceOf(PostImageUncertainError);
   });
 
+  it("lists posts and gets a single post by id", async () => {
+    const postRows = [{ id: "1", title: "Hello", description: "Desc" }];
+    const order3 = vi.fn(async () => ({ data: postRows, error: null }));
+    const order2 = vi.fn(() => ({ order: order3 }));
+    const order1 = vi.fn(() => ({ order: order2 }));
+    const maybeSingle = vi.fn(async () => ({ data: postRows[0], error: null }));
+    const eq = vi.fn(() => ({ maybeSingle }));
+    getSupabaseMock.mockReturnValue({
+      from: vi.fn(() => ({
+        select: vi.fn(() => ({ order: order1, eq })),
+      })),
+    });
+
+    const { getPost, listPosts } = await import("@/lib/posts");
+    expect(await listPosts()).toEqual(postRows);
+    expect(await getPost("1")).toEqual(postRows[0]);
+  });
+
+  it("updates a post and rejects invalid cover images", async () => {
+    const original = {
+      id: "1",
+      title: "Old",
+      description: "Desc",
+      body: "{}",
+      body_format: "tiptap" as const,
+      created_at: "2026-11-01T00:00:00Z",
+      image_path: null,
+      image_alt: null,
+      image_caption: null,
+      tags: [],
+      featured: false,
+      updated_at: null,
+      inline_image_paths: [],
+    };
+    const updated = { ...original, title: "New" };
+    updatePostRecordMock.mockResolvedValue({ post: updated, cleanupFailed: false });
+    getSupabaseMock.mockReturnValue({ from: vi.fn() });
+
+    const { updatePost } = await import("@/lib/posts");
+    const badFile = new File(["bad"], "icon.svg", { type: "image/svg+xml" });
+    await expect(
+      updatePost(
+        original,
+        {
+          title: "New",
+          description: "Desc",
+          body: "{}",
+          body_format: "tiptap",
+          image_alt: null,
+          image_caption: null,
+          tags: [],
+          featured: false,
+          inline_image_paths: [],
+        },
+        badFile,
+        false,
+      ),
+    ).rejects.toThrow("Invalid image");
+
+    const goodFile = new File(["ok"], "pic.png", { type: "image/png" });
+    const result = await updatePost(
+      original,
+      {
+        title: "New",
+        description: "Desc",
+        body: "{}",
+        body_format: "tiptap",
+        image_alt: null,
+        image_caption: null,
+        tags: [],
+        featured: false,
+        inline_image_paths: [],
+      },
+      goodFile,
+      false,
+    );
+    expect(optimizePostImageMock).toHaveBeenCalledWith(goodFile);
+    expect(result).toEqual({ post: updated, cleanupFailed: false });
+  });
+
+  it("throws uncertain error when insert fails with 5xx or throws while image was uploaded", async () => {
+    const upload = vi.fn(async () => ({ error: null }));
+    const single = vi.fn(async () => ({ data: null, error: new Error("server"), status: 500 }));
+    const select = vi.fn(() => ({ single }));
+    const insert = vi.fn(() => ({ select }));
+
+    getSupabaseMock.mockReturnValue({
+      from: vi.fn(() => ({ insert })),
+      storage: { from: vi.fn(() => ({ upload })) },
+    });
+
+    const { createPost, PostImageUncertainError } = await import("@/lib/posts");
+    const image = new File(["img"], "cover.png", { type: "image/png" });
+
+    await expect(
+      createPost(
+        { title: "T", description: "D", body: "{}", tags: [], featured: false, image_caption: null, inline_image_paths: [] },
+        image,
+      ),
+    ).rejects.toBeInstanceOf(PostImageUncertainError);
+
+    single.mockRejectedValueOnce(new Error("network drop"));
+    await expect(
+      createPost(
+        { title: "T", description: "D", body: "{}", tags: [], featured: false, image_caption: null, inline_image_paths: [] },
+        image,
+      ),
+    ).rejects.toBeInstanceOf(PostImageUncertainError);
+  });
+
   it("resolves public post image URLs", async () => {
     getSupabaseMock.mockReturnValue({
       storage: { from: vi.fn(() => ({ getPublicUrl: (p: string) => ({ data: { publicUrl: `https://cdn.test/${p}` } }) })) },
