@@ -5,39 +5,40 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.5-0F172A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-2.119.0-1C1C1C?style=for-the-badge&logo=supabase&logoColor=3ECF8E)](https://supabase.com/)
+[![Vitest](https://img.shields.io/badge/Vitest-5.1.2-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](LICENSE)
 
-Personal website and blog of Febrian Thomas, a self-taught illustrator and 2D animator. Built as a statically exported Next.js App Router site (`output: "export"`) that talks directly to Supabase from the browser for live posts, owner authentication, support link visibility, and image storage with no rebuild required when publishing.
+Personal website and blog of Febrian Thomas, a self-taught illustrator and 2D animator. Built as a statically exported Next.js App Router site (`output: "export"`) that connects directly to Supabase from the browser for live posts, owner authentication, support button visibility, and media storage without rebuilding or redeploying the site.
 
 ![febrianthomas.github.io preview](public/preview.webp)
 
 ## ✨ Features
 
-- **Home (`/`)**: Interactive greeting character (`HeroIllustration`) with a timed speech bubble, scroll-revealed story sections (`Who Am I?`, `What I Do.`, `What I Like.`, `What Inspires Me.`), and a live 3-item preview of recent/featured posts (`HomePreview`).
-- **Posts Feed (`/post/`)**: Client-fetched post list ordered featured-first then newest-first, multi-word search across title, description, tags, and Tiptap JSON body text, topic dropdown filtering, and inline edit/delete controls when signed in as the site owner.
-- **Post Detail (`/post/view/?id=<uuid>`)**: Query-parameter routing compatible with static HTML export (`isValidUuid` check before querying), rendering Tiptap JSON documents, legacy Markdown (`react-markdown` with restricted elements), or plain text, plus cover image lightbox previews and chronological previous/next navigation.
-- **Owner CMS & Rich-Text Editor (`/login/`, `NewPostDialog`, `DeletePostButton`)**: Supabase email/password sign-in unlocks create, edit, and delete dialogs with Radix UI modals, validation (title max 120 chars, description max 240 chars, up to 10 tags max 40 chars each, body max 20,000 chars), Tiptap formatting (bold, italic, underline, strike, H2/H3, lists, blockquote, inline code, code block, divider, external links), pasted YouTube embeds (`youtube-nocookie.com`), up to 20 inline images, and drag-and-drop cover images (PNG, JPEG, WebP, GIF up to 5 MiB) with automatic unlinked image cleanup.
-- **About & Support Links (`/about/`)**: Introduction, social links, hardware/software gear lists, and Supabase-backed support cards (`Streamlabs`, `Saweria`, `Ko-fi`, `Trakteer`) whose public visibility switches (`support_buttons` table) can be toggled live by the signed-in owner.
-- **Global UX, Localization & Audio**: Full English (`en`) and Indonesian (`id`) copy toggle (`LanguageProvider`), persisted light/dark theme toggle (light default, stored in `localStorage`), Lenis smooth scrolling, Motion transitions honoring `prefers-reduced-motion`, background music toggle (`public/mp3/bg.mp3`), and global UI click sound (`public/mp3/click.wav`).
+- **Home (`/`)**: Interactive greeting illustration (`HeroIllustration`) with a timed speech bubble, scroll-revealed story sections (`Who Am I?`, `What I Do.`, `What I Like.`, `What Inspires Me.`), and a live 3-item preview of featured/recent posts (`HomePreview`).
+- **Posts Feed (`/post/`)**: Browser-fetched post feed sorted featured-first then newest-first, multi-word search across title, description, tags, and Tiptap document text, topic dropdown filtering, and inline owner edit/delete triggers.
+- **Post Detail (`/post/view/?id=<uuid>`)**: Static-export-friendly query routing guarded by `isValidUuid`, rendering Tiptap JSON, legacy Markdown (`react-markdown` with restricted elements and safe `noopener noreferrer` links), or plain text, plus cover image lightbox zoom and chronological previous/next navigation.
+- **Owner CMS & Rich-Text Editor (`/login/`, `NewPostDialog`, `PostDialogForm`, `DeletePostButton`)**: Supabase email/password sign-in unlocks Radix UI create, edit, and delete dialogs with input validation (title up to 120 chars, description up to 240 chars, up to 10 tags up to 40 chars each, body up to 20,000 chars), Tiptap formatting (bold, italic, underline, strike, H2/H3, lists, blockquote, inline code, code block, divider, external links), pasted YouTube embeds (`youtube-nocookie.com`), up to 20 inline images, and drag-and-drop cover images (PNG, JPEG, WebP, GIF up to 5 MiB) with automatic unlinked image cleanup.
+- **About & Support Links (`/about/`)**: Introduction, social profiles, hardware/software gear lists, and Supabase-backed support links (`Streamlabs`, `Saweria`, `Ko-fi`, `Trakteer`) with live visibility switches (`support_buttons` table) for the signed-in owner.
+- **Global UX, Bilingual Copy & Audio**: Instant English (`en`) and Indonesian (`id`) switching (`LanguageProvider`), light-default theme toggle persisted in `localStorage`, Lenis smooth scrolling, Motion animations honoring `prefers-reduced-motion`, background music toggle (`public/mp3/bg.mp3`), and global UI click sound (`public/mp3/click.wav`).
 
 ## 🧱 Architecture
 
-The site compiles to static HTML/CSS/JS in `out/` (`trailingSlash: true`, `images.unoptimized: true`), while dynamic data and owner mutations run client-side via `@supabase/supabase-js` guarded by PostgreSQL Row Level Security and Storage policies.
+`next build` exports static HTML, CSS, and client JavaScript to `out/` (`trailingSlash: true`, `images.unoptimized: true`), while runtime data reads, owner mutations, and image optimization run directly in the browser against Supabase under PostgreSQL Row Level Security.
 
 ```mermaid
 flowchart LR
-  Browser["Browser (Static Next.js App)"] -->|"Anon / Auth JWT"| SupaDB["Supabase Postgres (posts, support_buttons)"]
+  Browser["Browser (Static Next.js Export)"] -->|"Anon / Auth JWT"| SupaDB["Supabase Postgres (posts, support_buttons)"]
   Browser -->|"Email / Password"| SupaAuth["Supabase Auth"]
   Browser -->|"Canvas WebP + Gifsicle WASM"| ImgOpt["Client Image Optimizer (<= 1600px, <= 5 MiB)"]
   ImgOpt -->|"Upload / Cleanup"| SupaStorage["Supabase Storage (post-images bucket)"]
-  SupaDB -->|"RLS Owner Check (auth.uid)"| SupaStorage
+  SupaDB -->|"RLS Owner Policy (auth.uid)"| SupaStorage
 ```
 
 > [!NOTE]
-> Detail pages use query strings (`/post/view/?id=<uuid>`) instead of dynamic path segments so `next build` with `output: "export"` can serve newly published posts without rebuilding or redeploying GitHub Pages.
+> Post detail views use `/post/view/?id=<uuid>` query parameters instead of dynamic path segments so newly published posts work immediately on static GitHub Pages without running a new build.
 
 > [!IMPORTANT]
-> `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are bundled into the static client build. Never use a Supabase `service_role` or secret key in `.env.local` or GitHub Actions secrets.
+> `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are embedded into the public client bundle. Never place a Supabase `service_role` or secret key in `.env.local` or GitHub Actions secrets.
 
 ## 🛠️ Tech Stack
 
@@ -46,12 +47,12 @@ flowchart LR
 | Framework | Next.js (`16.4.5`), React (`19.3.1`) | App Router pages and static HTML export (`output: "export"`) |
 | Language | TypeScript (`6.0.3`) | Strict static typechecking (`tsc --noEmit`) |
 | Styling | Tailwind CSS (`4.3.5`), `@tailwindcss/postcss` (`4.3.5`) | Utility-first styling with class-based dark mode (`@custom-variant dark`) |
-| Backend & Storage | `@supabase/supabase-js` (`2.119.0`) | Browser Auth, PostgreSQL queries with RLS, and `post-images` Storage |
-| Rich Text | Tiptap (`3.33.0`), `react-markdown` (`10.1.0`) | WYSIWYG post editor, YouTube/image nodes, and legacy Markdown rendering |
+| Backend & Storage | `@supabase/supabase-js` (`2.119.0`) | Browser Auth, PostgreSQL RLS queries, and `post-images` Storage |
+| Rich Text | Tiptap (`3.33.0`), `react-markdown` (`10.1.0`) | WYSIWYG editor, YouTube/image nodes, and legacy Markdown rendering |
 | UI & Icons | Radix UI (`@radix-ui/react-dialog` `^1.3.1`, `@radix-ui/react-alert-dialog` `^1.2.1`), `lucide-react` (`^1.70.0`), `simple-icons` (`^16.37.0`) | Accessible modal/confirmation dialogs and UI/brand icons |
 | Motion & Audio | `motion` (`^14.10.1`), `lenis` (`^1.3.27`), `use-sound` (`^5.0.0`) | Reduced-motion-aware animations, smooth scroll, and audio feedback |
 | Media Processing | `gifsicle-wasm-browser` (`^1.5.19`) | Client-side GIF compression alongside Canvas static-image WebP conversion |
-| Testing & Deploy | Vitest (`^5.1.2`), React Testing Library (`^16.3.3`), `jsdom` (`^31.2.0`), `gh-pages` (`6.3.0`) | Unit, API, and React UI tests (`tests/*.test.{ts,tsx}`) and `gh-pages` branch publishing |
+| Testing & Deploy | Vitest (`^5.1.2`), React Testing Library (`^16.3.3`), `jsdom` (`^31.2.0`), `gh-pages` (`6.3.0`) | Unit, API, and React UI tests (`tests/*.test.{ts,tsx}`) and `gh-pages` publishing |
 
 ## 🚀 Getting Started
 
@@ -61,7 +62,7 @@ Install Node.js `22.18.0` or newer, then install dependencies:
 npm install
 ```
 
-Copy `.env.example` to `.env.local` and set your Supabase URL and publishable key:
+Copy `.env.example` to `.env.local` and fill in your Supabase URL and publishable key:
 
 ```bash
 cp .env.example .env.local
@@ -83,50 +84,50 @@ Restart the dev server after editing `.env.local`. Static builds succeed without
 ## 📜 Scripts
 
 ```bash
-npm run dev        # Start the Next.js development server
-npm run build      # Export the static site to out/
-npm run typecheck  # Run TypeScript typechecking (tsc --noEmit)
-npm test           # Run Vitest unit and UI tests (tests/*.test.{ts,tsx})
-npm run test:watch # Run Vitest in interactive watch mode
+npm run dev           # Start the Next.js development server
+npm run build         # Export the static site to out/
+npm run typecheck     # Run TypeScript typechecking (tsc --noEmit)
+npm test              # Run all Vitest unit, API, and UI tests
+npm run test:watch    # Run Vitest in interactive watch mode
 npm run test:coverage # Run Vitest with V8 code coverage report
-npm run predeploy  # Automatically runs npm run build before deploy
-npm run deploy     # Publish out/ to the gh-pages branch (--nojekyll)
+npm run predeploy     # Runs npm run build before deploy
+npm run deploy        # Publish out/ to the gh-pages branch (--nojekyll)
 ```
 
 ## 🗄️ Supabase
 
 Apply the SQL migrations in `supabase/migrations/` in chronological order, enable Email/Password authentication, and create the owner account in Supabase Auth:
 
-1. `20261109000000_create_posts.sql` through `20261109000007_inline_images.sql` provision `public.posts`, `post-images` Storage bucket policies, `body_format` (`plain`, `markdown`, `tiptap`), `tags`, `featured`, `updated_at`, `image_caption`, and `inline_image_paths`.
-2. `20261109000009_support_buttons.sql` provisions `public.support_buttons` (`streamlabs`, `saweria`, `kofi`, `trakteer`) with public read access and owner-only updates.
+1. `20261109000000_create_posts.sql` through `20261109000007_inline_images.sql` create `public.posts`, `post-images` Storage bucket policies, `body_format` (`plain`, `markdown`, `tiptap`), `tags`, `featured`, `updated_at`, `image_caption`, and `inline_image_paths`.
+2. `20261109000009_support_buttons.sql` creates `public.support_buttons` (`streamlabs`, `saweria`, `kofi`, `trakteer`) with public read access and owner-only updates.
 
 > [!NOTE]
-> The owner RLS policies in `supabase/migrations/` check a specific `auth.uid()` UUID. Replace that UUID with your own Supabase Auth user ID if deploying under a different account.
+> Owner RLS policies in `supabase/migrations/` reference a specific `auth.uid()` UUID. Replace that UUID with your own Supabase Auth user ID if deploying under a different account.
 
 ## 🧪 Testing
 
-Run the Vitest unit and React Testing Library UI suite (`tests/*.test.{ts,tsx}`), covering localization key parity (`en.json` vs `id.json`), post validation, image optimization/inline image cleanup, update/delete safety, search/sorting, YouTube URL sanitization, Supabase API wrappers, and interactive page/component flows:
+The Vitest suite in `tests/` (17 test files, 63 tests) covers localization key parity (`en.json` vs `id.json`), post form extraction/validation, client image optimization and inline image cleanup, update/delete safety, search/sorting, YouTube URL sanitization, Supabase module behavior, and interactive React UI flows (`Header`, `ThemeToggle`, `LanguageToggle`, `HomePreview`, `LivePosts`, `LivePostPage`, `SupportButtons`, `LoginPage`):
 
 ```bash
 npm test
 npm run test:coverage
 ```
 
-Database RLS and constraint verification scripts live in `supabase/tests/` (`posts_rls.sql`, `post_features.sql`, `inline_images.sql`, `support_buttons_rls.sql`) and roll back all test rows at the end of each transaction.
+Transactional PostgreSQL RLS and constraint checks live in `supabase/tests/` (`posts_rls.sql`, `post_features.sql`, `inline_images.sql`, `support_buttons_rls.sql`) and roll back all test rows at the end of each run.
 
 ## 📦 Deployment
 
 GitHub Pages deployment is configured in `.github/workflows/deploy-pages.yml` as a manual `workflow_dispatch` workflow using Node.js 22:
 
 1. Set the repository's GitHub Pages source to **GitHub Actions**.
-2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to **Settings -> Secrets and variables -> Actions**.
-3. Trigger the workflow manually from the **Actions** tab or via GitHub CLI:
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` under **Settings -> Secrets and variables -> Actions**.
+3. Trigger the workflow manually from the **Actions** tab or with GitHub CLI:
 
 ```bash
 gh workflow run deploy-pages.yml --ref main
 ```
 
-Alternatively, publish `out/` directly to the `gh-pages` branch with `npm run deploy`.
+Alternatively, build and publish `out/` to the `gh-pages` branch locally with `npm run deploy`.
 
 ## 📁 Project Structure
 
@@ -145,7 +146,7 @@ Alternatively, publish `out/` directly to the `gh-pages` branch with `npm run de
 │   ├── hooks/                           # Client hooks (use-signed-in, use-post-dialog)
 │   ├── lib/                             # Supabase client, post CRUD/image/YouTube/form helpers
 │   └── ui/
-│       ├── components/                  # Reusable PascalCase UI components
+│       ├── components/                  # Reusable UI components (NewPostDialog, PostDialogForm, LivePosts, etc.)
 │       └── pages/                       # Page-level client views (Hero, About, Login, Post, LivePost)
 ├── supabase/
 │   ├── migrations/                      # Ordered SQL migrations for posts, storage, and support_buttons
