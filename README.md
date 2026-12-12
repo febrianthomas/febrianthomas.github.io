@@ -106,7 +106,7 @@ Apply the SQL migrations in `supabase/migrations/` in chronological order, enabl
 
 ## 🧪 Testing
 
-The Vitest suite in `tests/` (17 test files, 63 tests) covers localization key parity (`en.json` vs `id.json`), post form extraction/validation, client image optimization and inline image cleanup, update/delete safety, search/sorting, YouTube URL sanitization, Supabase module behavior, and interactive React UI flows (`Header`, `ThemeToggle`, `LanguageToggle`, `HomePreview`, `LivePosts`, `LivePostPage`, `SupportButtons`, `LoginPage`):
+The Vitest suite in `tests/` (23 test files, 83 tests) covers localization key parity (`en.json` vs `id.json`), post form extraction/validation, client image optimization and inline image cleanup, update/delete safety, search/sorting, YouTube URL sanitization, Supabase module behavior, hooks (`useSignedIn`, `usePostDialog`), interactive React UI components (`Header`, `Footer`, `ThemeToggle`, `LanguageToggle`, `AuthControl`, `ConfirmDialog`, `SignedInOnly`, `DeletePostButton`, `HomePreview`, `LivePosts`, `LivePostPage`, `SupportButtons`, `LoginPage`, `NewPostDialog`, `PostEditor`, `InlineImageDialog`, `CoverImageDropzone`, `PostContent`, `ImageLightbox`, `HeroIllustration`), ambient audio/motion effects, and route wrappers:
 
 ```bash
 npm test
