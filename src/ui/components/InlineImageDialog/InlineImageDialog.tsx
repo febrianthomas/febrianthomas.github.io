@@ -23,7 +23,8 @@ export function InlineImageDialog({
     event.preventDefault();
     event.stopPropagation();
     const data = new FormData(event.currentTarget);
-    const file = data.get("file");
+    const fileInput = event.currentTarget.elements.namedItem("file");
+    const file = fileInput instanceof HTMLInputElement ? fileInput.files?.[0] : data.get("file");
     if (!(file instanceof File) || !postImageExtension(file)) {
       setImageError(text.post.imageInvalid);
       return;
