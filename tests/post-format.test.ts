@@ -1,21 +1,26 @@
-// @vitest-environment node
 import { Editor } from "@tiptap/core";
 import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import ReactMarkdown from "react-markdown";
 import { describe, expect, it } from "vitest";
 import { postEditorExtensions } from "@/lib/post-editor-extensions";
 
 describe("post format and editor serialization", () => {
-  it("retains formatting for older Markdown posts", () => {
-    const markdown = "## Title\n\n**Bold** and *italic*\n\n- Item";
-    const html = renderToStaticMarkup(React.createElement(ReactMarkdown, { skipHtml: true }, markdown));
+  it("retains formatting and strips raw HTML for older Markdown posts", () => {
+    const markdown = "## Title\n\n**Bold** and *italic*\n\n- Item\n\n<script>alert(1)</script>";
+    const viewer = new Editor({
+      element: null,
+      editable: false,
+      extensions: [...postEditorExtensions(false), Markdown],
+      content: markdown,
+      contentType: "markdown",
+    });
+    const html = viewer.getHTML();
     expect(html).toMatch(/<h2>Title<\/h2>/);
     expect(html).toMatch(/<strong>Bold<\/strong>/);
     expect(html).toMatch(/<em>italic<\/em>/);
-    expect(html).toMatch(/<ul>[\s\S]*<li>Item<\/li>[\s\S]*<\/ul>/);
+    expect(html).toMatch(/<ul>[\s\S]*<li>[\s\S]*Item[\s\S]*<\/li>[\s\S]*<\/ul>/);
+    expect(html).not.toContain("<script>");
+    viewer.destroy();
   });
 
   it("preserves adjacent and overlapping formatting in editor documents", () => {

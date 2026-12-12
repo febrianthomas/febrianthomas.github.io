@@ -4,8 +4,6 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Markdown from "react-markdown";
-import { ALLOWED_MARKDOWN_ELEMENTS } from "@/constants/post";
 import { TAG_BADGE_CLASS } from "@/constants/ui";
 import { isValidUuid } from "@/lib/post-form";
 import { adjacentPosts, formatPostDate } from "@/lib/post-list";
@@ -61,12 +59,8 @@ export function LivePostPage() {
             {post.tags.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{post.tags.map((tag) => <span key={tag} className={`${TAG_BADGE_CLASS} text-sm`}>{tag}</span>)}</div>}
             {post.image_path && <figure className="mt-10"><ImageLightbox src={postImageUrl(post.image_path)} alt={post.image_alt ?? ""} className="image-glow h-auto w-full rounded-3xl object-contain" />{post.image_caption && <figcaption className="mt-3 text-center text-sm text-zinc-600 dark:text-zinc-400">{post.image_caption}</figcaption>}</figure>}
             <div className="surface-shadow mt-10 rounded-3xl bg-zinc-100 p-6 sm:p-8 dark:bg-zinc-900">
-              {post.body_format === "tiptap" ? (
-                <PostContent body={post.body} />
-              ) : post.body_format === "markdown" ? (
-                <div className="post-rich-content text-lg leading-8 text-zinc-700 dark:text-zinc-200">
-                  <Markdown skipHtml allowedElements={ALLOWED_MARKDOWN_ELEMENTS} unwrapDisallowed components={{ a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" /> }}>{post.body}</Markdown>
-                </div>
+              {post.body_format === "tiptap" || post.body_format === "markdown" ? (
+                <PostContent body={post.body} format={post.body_format} />
               ) : (
                 <div className="whitespace-pre-wrap wrap-break-word text-lg leading-8 text-zinc-700 dark:text-zinc-200">{post.body}</div>
               )}
