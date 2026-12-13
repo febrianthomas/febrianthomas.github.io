@@ -1,19 +1,9 @@
 "use client";
 
 import { UploadCloud } from "lucide-react";
-import { useRef, useState } from "react";
 import { ACCEPTED_IMAGE_MIME_TYPES } from "@/constants/post";
-import { postImageUrl } from "@/lib/posts";
-
-type CoverImageLabels = {
-  imageLabel: string;
-  chooseImage: string;
-  dropImage: string;
-  imagePreview: string;
-  removeImage: string;
-  imageHelp: string;
-  imageSingle: string;
-};
+import { useCoverImageDropzone } from "@/hooks/use-cover-image-dropzone";
+import type { CoverImageDropzoneProps } from "@/types/ui";
 
 export function CoverImageDropzone({
   pending,
@@ -26,34 +16,29 @@ export function CoverImageDropzone({
   onError,
   onRemove,
   labels,
-}: {
-  pending: boolean;
-  image: File | null;
-  preview: { file: File; url: string } | null;
-  existingImagePath: string | null | undefined;
-  removeImage: boolean;
-  imageError: string;
-  onSelect: (file: File | null) => void;
-  onError: (message: string) => void;
-  onRemove: () => void;
-  labels: CoverImageLabels;
-}) {
-  const [dragging, setDragging] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
-
-  function clearInput() {
-    if (fileInput.current) fileInput.current.value = "";
-  }
-
-  const hasImagePreview = Boolean(
-    (image && preview?.file === image) || (!image && existingImagePath && !removeImage),
-  );
-  const previewSrc =
-    image && preview?.file === image
-      ? preview.url
-      : existingImagePath
-        ? postImageUrl(existingImagePath)
-        : "";
+}: CoverImageDropzoneProps) {
+  const {
+    dragging,
+    fileInput,
+    hasImagePreview,
+    previewSrc,
+    handleDragEnter,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    handleFileChange,
+    handleRemoveClick,
+  } = useCoverImageDropzone({
+    pending,
+    image,
+    preview,
+    existingImagePath,
+    removeImage,
+    onSelect,
+    onError,
+    onRemove,
+    labels,
+  });
 
   return (
     <div>
@@ -61,29 +46,10 @@ export function CoverImageDropzone({
         {labels.imageLabel}
       </p>
       <div
-        onDragEnter={(event) => {
-          event.preventDefault();
-          if (!pending && event.dataTransfer.types.includes("Files")) setDragging(true);
-        }}
-        onDragOver={(event) => event.preventDefault()}
-        onDragLeave={(event) => {
-          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
-            setDragging(false);
-          }
-        }}
-        onDrop={(event) => {
-          event.preventDefault();
-          setDragging(false);
-          if (pending) return;
-          const files = event.dataTransfer.files;
-          clearInput();
-          if (files.length !== 1) {
-            onSelect(null);
-            onError(labels.imageSingle);
-            return;
-          }
-          onSelect(files[0]);
-        }}
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
         className={`mt-2 rounded-xl border-2 border-dashed p-5 focus-within:ring-2 focus-within:ring-zinc-900 dark:focus-within:ring-zinc-300 ${
           dragging
             ? "border-orange-500 bg-orange-50 dark:border-orange-400 dark:bg-zinc-800"
@@ -97,10 +63,7 @@ export function CoverImageDropzone({
           type="file"
           accept={ACCEPTED_IMAGE_MIME_TYPES}
           disabled={pending}
-          onChange={(event) => {
-            const selected = event.target.files?.[0] ?? null;
-            onSelect(selected);
-          }}
+          onChange={handleFileChange}
           aria-labelledby="post-image-label"
           aria-describedby={imageError ? "post-image-help post-image-error" : "post-image-help"}
           aria-invalid={Boolean(imageError)}
@@ -131,10 +94,7 @@ export function CoverImageDropzone({
             <button
               type="button"
               disabled={pending}
-              onClick={() => {
-                clearInput();
-                onRemove();
-              }}
+              onClick={handleRemoveClick}
               className="shrink-0 rounded-xl px-3 py-2 text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
             >
               {labels.removeImage}

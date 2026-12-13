@@ -3,8 +3,9 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pencil, Plus, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { COMPACT_ACTION_CLASS, EASE_OUT_EXPO, ICON_BUTTON_CLASS } from "@/constants/ui";
 import { usePostDialog } from "@/hooks/use-post-dialog";
-import type { PublishedPost } from "@/lib/posts";
+import type { PublishedPost } from "@/types/post";
 import { Button } from "@/ui/components/Button/Button";
 import { useLanguage } from "@/ui/components/LanguageProvider/LanguageProvider";
 import { PostDialogForm } from "@/ui/components/NewPostDialog/PostDialogForm";
@@ -33,14 +34,14 @@ export function NewPostDialog({
             type="button"
             aria-label={`${t.editPost}: ${postTitle ?? ""}`}
             title={t.editPost}
-            className={`flex size-11 items-center justify-center rounded-xl text-zinc-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-zinc-200 dark:hover:bg-zinc-800 ${
-              compact ? "bg-white shadow-sm dark:bg-zinc-900" : ""
+            className={`${ICON_BUTTON_CLASS} text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 ${
+              compact ? COMPACT_ACTION_CLASS : ""
             }`}
           >
             <Pencil size={18} aria-hidden="true" />
           </button>
         ) : (
-          <Button className="min-h-11 gap-2 rounded-xl!">
+          <Button className="min-h-11 gap-2">
             <Plus size={18} aria-hidden="true" />
             {t.addPost}
           </Button>
@@ -62,7 +63,7 @@ export function NewPostDialog({
               data-lenis-prevent
               initial={reducedMotion ? false : { opacity: 0, scale: 0.97, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
               className="surface-shadow pointer-events-auto max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 text-zinc-950 focus:outline-hidden sm:p-8 dark:bg-zinc-900 dark:text-zinc-50"
             >
               <div className="flex items-start justify-between gap-4">
@@ -72,7 +73,7 @@ export function NewPostDialog({
                     type="button"
                     disabled={dialog.pending}
                     aria-label={t.close}
-                    className="flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:hover:bg-zinc-800"
+                    className={`${ICON_BUTTON_CLASS} shrink-0 hover:bg-zinc-100 disabled:opacity-50 dark:hover:bg-zinc-800`}
                   >
                     <X size={20} aria-hidden="true" />
                   </button>

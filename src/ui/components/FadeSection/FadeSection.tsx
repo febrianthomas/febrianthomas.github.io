@@ -2,6 +2,7 @@
 
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { useRef, type ReactNode } from "react";
+import { EASE_OUT_EXPO } from "@/constants/ui";
 
 export function FadeSection({ children, className }: { children: ReactNode; className: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -14,7 +15,7 @@ export function FadeSection({ children, className }: { children: ReactNode; clas
       className={className}
       initial={false}
       animate={{ opacity: reducedMotion || inView ? 1 : 0 }}
-      transition={{ duration: 3, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: 3, ease: EASE_OUT_EXPO }}
     >
       {children}
     </motion.section>

@@ -1,13 +1,19 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { useLanguage } from "@/ui/components/LanguageProvider/LanguageProvider";
+import { COMPACT_ACTION_CLASS, ICON_BUTTON_CLASS } from "@/constants/ui";
 import { deletePost, PostImageDeleteError } from "@/lib/post-delete";
 import { getSupabase } from "@/lib/supabase";
+import type { PostDeleteTarget } from "@/types/post";
 import { ConfirmDialog } from "@/ui/components/ConfirmDialog/ConfirmDialog";
+import { useLanguage } from "@/ui/components/LanguageProvider/LanguageProvider";
 
-export function DeletePostButton({ post, onDeleted, compact = false }: {
-  post: { id: string; title: string; image_path: string | null; inline_image_paths: string[] };
+export function DeletePostButton({
+  post,
+  onDeleted,
+  compact = false,
+}: {
+  post: PostDeleteTarget & { title: string };
   onDeleted: () => void;
   compact?: boolean;
 }) {
@@ -20,9 +26,21 @@ export function DeletePostButton({ post, onDeleted, compact = false }: {
       cancelLabel={text.login.cancel}
       confirmLabel={t.deletePost}
       pendingLabel={t.deleting}
-      errorMessage={(error) => error instanceof PostImageDeleteError ? t.deleteImageError : t.deleteError}
-      onConfirm={async () => { await deletePost(getSupabase(), post); onDeleted(); }}
-      trigger={<button type="button" aria-label={`${t.deletePost}: ${post.title}`} title={t.deletePost} className={`flex size-11 items-center justify-center rounded-xl text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-red-300 dark:hover:bg-red-950 ${compact ? "bg-white shadow-sm dark:bg-zinc-900" : ""}`}><Trash2 size={18} aria-hidden="true" /></button>}
+      errorMessage={(error) => (error instanceof PostImageDeleteError ? t.deleteImageError : t.deleteError)}
+      onConfirm={async () => {
+        await deletePost(getSupabase(), post);
+        onDeleted();
+      }}
+      trigger={
+        <button
+          type="button"
+          aria-label={`${t.deletePost}: ${post.title}`}
+          title={t.deletePost}
+          className={`${ICON_BUTTON_CLASS} text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950 ${compact ? COMPACT_ACTION_CLASS : ""}`}
+        >
+          <Trash2 size={18} aria-hidden="true" />
+        </button>
+      }
     />
   );
 }

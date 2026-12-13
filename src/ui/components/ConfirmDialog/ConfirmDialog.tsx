@@ -2,19 +2,10 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { motion, useReducedMotion } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { EASE_OUT_EXPO } from "@/constants/ui";
+import type { ConfirmDialogProps } from "@/types/ui";
 import { LoadingIndicator } from "@/ui/components/LoadingIndicator/LoadingIndicator";
-
-type ConfirmDialogProps = {
-  trigger: ReactNode;
-  title: string;
-  description: string;
-  cancelLabel: string;
-  confirmLabel: string;
-  pendingLabel: string;
-  errorMessage: string | ((error: unknown) => string);
-  onConfirm: () => Promise<void>;
-};
 
 export function ConfirmDialog({
   trigger,
@@ -70,7 +61,7 @@ export function ConfirmDialog({
             <motion.div
               initial={reducedMotion ? false : { opacity: 0, scale: 0.96, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
               className="surface-shadow pointer-events-auto w-full max-w-sm rounded-3xl bg-white p-7 text-zinc-950 focus:outline-hidden dark:bg-zinc-900 dark:text-zinc-50"
             >
               <Dialog.Title className="text-3xl font-bold">{title}</Dialog.Title>

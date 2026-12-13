@@ -4,18 +4,10 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Markdown } from "@tiptap/markdown";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useState } from "react";
+import { resolvePostViewerContent } from "@/lib/post-content";
 import { postEditorExtensions } from "@/lib/post-editor-extensions";
 import { ImageLightboxDialog } from "@/ui/components/ImageLightbox/ImageLightbox";
 import { useLanguage } from "@/ui/components/LanguageProvider/LanguageProvider";
-
-function resolveBodyContent(body: string, format: "tiptap" | "markdown") {
-  if (format === "markdown") return body;
-  try {
-    return JSON.parse(body);
-  } catch {
-    return { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: body }] }] };
-  }
-}
 
 export function PostContent({ body, format = "tiptap" }: { body: string; format?: "tiptap" | "markdown" }) {
   const { text } = useLanguage();
@@ -28,7 +20,7 @@ export function PostContent({ body, format = "tiptap" }: { body: string; format?
         format === "markdown"
           ? [...postEditorExtensions(false, text.post.openImage), Markdown]
           : postEditorExtensions(false, text.post.openImage),
-      content: resolveBodyContent(body, format),
+      content: resolvePostViewerContent(body, format),
       contentType: format === "markdown" ? "markdown" : "json",
       editorProps: { attributes: { class: "post-rich-content text-lg leading-8 text-zinc-700 dark:text-zinc-200" } },
     },
