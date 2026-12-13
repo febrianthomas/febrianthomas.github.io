@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createPostImagePath, maxPostImageSize, optimizePostImage, postImageExtension } from "@/lib/post-image";
+import { MAX_POST_IMAGE_SIZE } from "@/constants/post";
+import { createPostImagePath, optimizePostImage, postImageExtension } from "@/lib/post-image";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -20,14 +21,14 @@ describe("post image utilities", () => {
       ["image/webp", "webp"],
       ["image/gif", "gif"],
     ]) {
-      expect(postImageExtension({ type, size: maxPostImageSize })).toBe(extension);
+      expect(postImageExtension({ type, size: MAX_POST_IMAGE_SIZE })).toBe(extension);
     }
   });
 
   it("rejects unsupported, empty, and oversized files", () => {
     expect(postImageExtension({ type: "image/svg+xml", size: 100 })).toBeNull();
     expect(postImageExtension({ type: "image/png", size: 0 })).toBeNull();
-    expect(postImageExtension({ type: "image/png", size: maxPostImageSize + 1 })).toBeNull();
+    expect(postImageExtension({ type: "image/png", size: MAX_POST_IMAGE_SIZE + 1 })).toBeNull();
   });
 
   it("resizes large static images and uploads smaller WebP files", async () => {

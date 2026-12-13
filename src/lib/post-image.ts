@@ -1,22 +1,25 @@
-import { MAX_POST_IMAGE_SIZE } from "../constants/post.ts";
-
-const imageExtensions: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/gif": "gif",
-};
-
-export const maxPostImageSize = MAX_POST_IMAGE_SIZE;
+import {
+  GIF_OPTIMIZE_COMMAND,
+  MAX_POST_IMAGE_DIMENSION,
+  MAX_POST_IMAGE_SIZE,
+  POST_IMAGE_EXTENSIONS,
+  POST_IMAGE_WEBP_QUALITY,
+} from "@/constants/post";
 
 export function createPostImagePath(file: Pick<File, "type">) {
-  const extension = imageExtensions[file.type] ?? file.type.split("/")[1];
+  const extension = POST_IMAGE_EXTENSIONS[file.type] ?? file.type.split("/")[1];
   return `${crypto.randomUUID()}.${extension}`;
 }
 
 export function postImageExtension(file: Pick<File, "type" | "size">) {
-  if (file.size <= 0 || file.size > maxPostImageSize || !Object.hasOwn(imageExtensions, file.type)) return null;
-  return imageExtensions[file.type];
+  if (
+    file.size <= 0 ||
+    file.size > MAX_POST_IMAGE_SIZE ||
+    !Object.hasOwn(POST_IMAGE_EXTENSIONS, file.type)
+  ) {
+    return null;
+  }
+  return POST_IMAGE_EXTENSIONS[file.type];
 }
 
 async function mayBeAnimated(file: File) {
@@ -46,7 +49,7 @@ async function optimizeGif(file: File): Promise<File> {
   const { default: gifsicle } = await import("gifsicle-wasm-browser");
   const outputs = await gifsicle.run({
     input: [{ file, name: "input.gif" }],
-    command: ["-O2 --lossy=60 --resize-fit 1600x1600 input.gif -o /out/output.gif"],
+    command: [GIF_OPTIMIZE_COMMAND],
   });
   const out = outputs?.[0];
   if (!out || out.type !== "image/gif" || out.size === 0 || out.size >= file.size) return file;
@@ -65,14 +68,16 @@ export async function optimizePostImage(file: File): Promise<File> {
         image.onerror = () => reject(new Error("Could not decode image"));
         image.src = url;
       });
-      const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+      const scale = Math.min(1, MAX_POST_IMAGE_DIMENSION / Math.max(image.naturalWidth, image.naturalHeight));
       const canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       const context = canvas.getContext("2d");
       if (!context) return file;
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/webp", POST_IMAGE_WEBP_QUALITY),
+      );
       if (!blob || blob.type !== "image/webp" || blob.size === 0 || blob.size >= file.size) return file;
       return new File([blob], "post-image.webp", { type: blob.type, lastModified: file.lastModified });
     } finally {

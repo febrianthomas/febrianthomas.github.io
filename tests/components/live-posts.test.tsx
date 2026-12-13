@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/content/en.json";
-import type { PostSummary } from "@/lib/posts";
+import type { PostSummary } from "@/types/post";
 
 const listPostsMock = vi.fn();
 const useSignedInMock = vi.fn(() => false);

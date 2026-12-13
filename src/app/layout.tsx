@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { Bagel_Fat_One, Sniglet } from "next/font/google";
 import type { ReactNode } from "react";
+import { PREVIEW_IMAGE_URL, SITE_URL } from "@/constants/site";
+import text from "@/content/en.json";
 import { BackgroundMusic } from "@/ui/components/BackgroundMusic/BackgroundMusic";
 import { BackgroundShapes } from "@/ui/components/BackgroundShapes/BackgroundShapes";
 import { ClickSound } from "@/ui/components/ClickSound/ClickSound";
 import { Footer } from "@/ui/components/Footer/Footer";
 import { Header } from "@/ui/components/Header/Header";
+import { LanguageProvider } from "@/ui/components/LanguageProvider/LanguageProvider";
 import { PageMotion } from "@/ui/components/PageMotion/PageMotion";
 import { SmoothScroll } from "@/ui/components/SmoothScroll/SmoothScroll";
-import { LanguageProvider } from "@/ui/components/LanguageProvider/LanguageProvider";
-import text from "@/content/en.json";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -27,8 +28,6 @@ const sniglet = Sniglet({
   preload: false,
 });
 
-const SITE_URL = "https://febrianthomas.github.io";
-const PREVIEW_IMAGE_URL = `${SITE_URL}/preview.webp`;
 const PREVIEW_IMAGE_ALT = `${text.site.name} — ${text.site.description}`;
 
 export const metadata: Metadata = {

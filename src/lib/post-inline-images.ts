@@ -1,8 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { MAX_INLINE_IMAGES, POST_IMAGES_BUCKET } from "../constants/post.ts";
-import { createPostImagePath } from "./post-image.ts";
+import { MAX_INLINE_IMAGES, POST_IMAGES_BUCKET } from "@/constants/post";
+import { createPostImagePath } from "@/lib/post-image";
+import type { TipTapImageNode } from "@/types/post";
 
-type ImageNode = { type?: string; attrs?: { src?: string; storagePath?: string | null; [key: string]: unknown }; content?: ImageNode[] };
 export class InlineImageLimitError extends Error {}
 export class InlineImageCleanupError extends Error {}
 
@@ -14,15 +14,23 @@ export async function removeUnlinkedImages(client: SupabaseClient, paths: string
   if ((cleanup.data?.length ?? 0) < paths.length) {
     for (const path of paths) {
       const listing = await bucket.list("", { search: path });
-      if (listing.error || !listing.data || listing.data.some((item) => item.name === path)) throw new Error("Image cleanup failed");
+      if (listing.error || !listing.data || listing.data.some((item) => item.name === path)) {
+        throw new Error("Image cleanup failed");
+      }
     }
   }
 }
 
-export async function prepareInlineImages(client: SupabaseClient, body: string, files: Map<string, File>, existing: string[], optimize: (file: File) => Promise<File>) {
-  const document: ImageNode = JSON.parse(body);
-  const nodes: ImageNode[] = [];
-  const visit = (node: ImageNode) => {
+export async function prepareInlineImages(
+  client: SupabaseClient,
+  body: string,
+  files: Map<string, File>,
+  existing: string[],
+  optimize: (file: File) => Promise<File>,
+) {
+  const document: TipTapImageNode = JSON.parse(body);
+  const nodes: TipTapImageNode[] = [];
+  const visit = (node: TipTapImageNode) => {
     if (node.type === "image") nodes.push(node);
     node.content?.forEach(visit);
   };
@@ -43,7 +51,9 @@ export async function prepareInlineImages(client: SupabaseClient, body: string, 
           const optimized = await optimize(file);
           const path = createPostImagePath(optimized);
           uploaded.push(path);
-          const result = await client.storage.from(POST_IMAGES_BUCKET).upload(path, optimized, { contentType: optimized.type, upsert: false });
+          const result = await client.storage
+            .from(POST_IMAGES_BUCKET)
+            .upload(path, optimized, { contentType: optimized.type, upsert: false });
           if (result.error) throw result.error;
           replacement = { src: client.storage.from(POST_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl, path };
           replacements.set(attrs.src, replacement);
@@ -61,7 +71,9 @@ export async function prepareInlineImages(client: SupabaseClient, body: string, 
     if (uploaded.length) {
       try {
         await removeUnlinkedImages(client, uploaded);
-      } catch { throw new InlineImageCleanupError(); }
+      } catch {
+        throw new InlineImageCleanupError();
+      }
     }
     throw error;
   }

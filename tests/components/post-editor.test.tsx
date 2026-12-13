@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import en from "@/content/en.json";
-import type { PublishedPost } from "@/lib/posts";
+import type { PublishedPost } from "@/types/post";
 
 vi.mock("@/lib/posts", () => ({
   postImageUrl: (path: string) => `https://cdn.test/${path}`,

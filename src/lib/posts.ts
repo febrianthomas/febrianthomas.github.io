@@ -1,26 +1,8 @@
 import { POST_IMAGES_BUCKET } from "@/constants/post";
-import { getSupabase } from "@/lib/supabase";
 import { createPostImagePath, optimizePostImage, postImageExtension } from "@/lib/post-image";
 import { updatePostRecord } from "@/lib/post-update";
-
-export type PublishedPost = {
-  id: string;
-  title: string;
-  description: string;
-  body: string;
-  body_format: "plain" | "markdown" | "tiptap";
-  created_at: string;
-  image_path: string | null;
-  image_alt: string | null;
-  image_caption: string | null;
-  tags: string[];
-  featured: boolean;
-  updated_at: string | null;
-  inline_image_paths: string[];
-};
-
-export type PostSummary = Pick<PublishedPost, "id" | "title" | "description" | "image_path" | "image_alt" | "created_at" | "tags" | "featured" | "body" | "body_format" | "inline_image_paths">;
-type PostDetails = Pick<PublishedPost, "title" | "description" | "body" | "body_format" | "image_alt" | "image_caption" | "tags" | "featured" | "inline_image_paths">;
+import { getSupabase } from "@/lib/supabase";
+import type { PostCreateInput, PostDetails, PostPreview, PostSummary, PublishedPost } from "@/types/post";
 
 export class PostImageUncertainError extends Error {}
 
@@ -28,8 +10,9 @@ export function postImageUrl(path: string) {
   return getSupabase().storage.from(POST_IMAGES_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-export async function listPostPreviews() {
-  const { data, error } = await getSupabase().from("posts")
+export async function listPostPreviews(): Promise<PostPreview[]> {
+  const { data, error } = await getSupabase()
+    .from("posts")
     .select("id,title,description,image_path")
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false })
@@ -40,7 +23,8 @@ export async function listPostPreviews() {
 }
 
 export async function listPosts() {
-  const { data, error } = await getSupabase().from("posts")
+  const { data, error } = await getSupabase()
+    .from("posts")
     .select("id,title,description,image_path,image_alt,created_at,tags,featured,body,body_format,inline_image_paths")
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false })
@@ -50,20 +34,30 @@ export async function listPosts() {
 }
 
 export async function getPost(id: string) {
-  const { data, error } = await getSupabase().from("posts")
-    .select("id,title,description,body,body_format,created_at,updated_at,image_path,image_alt,image_caption,tags,featured,inline_image_paths").eq("id", id).maybeSingle();
+  const { data, error } = await getSupabase()
+    .from("posts")
+    .select(
+      "id,title,description,body,body_format,created_at,updated_at,image_path,image_alt,image_caption,tags,featured,inline_image_paths",
+    )
+    .eq("id", id)
+    .maybeSingle();
   if (error) throw error;
   return data as PublishedPost | null;
 }
 
-export async function updatePost(original: PublishedPost, values: PostDetails, image: File | null, removeImage: boolean) {
+export async function updatePost(
+  original: PublishedPost,
+  values: PostDetails,
+  image: File | null,
+  removeImage: boolean,
+) {
   if (image && !postImageExtension(image)) throw new Error("Invalid image");
   const optimized = image ? await optimizePostImage(image) : null;
   const result = await updatePostRecord(getSupabase(), original, values, optimized, removeImage);
   return { post: result.post as PublishedPost, cleanupFailed: result.cleanupFailed };
 }
 
-export async function createPost(post: Pick<PublishedPost, "title" | "description" | "body" | "tags" | "featured" | "image_caption" | "inline_image_paths">, image?: File, imageAlt?: string) {
+export async function createPost(post: PostCreateInput, image?: File, imageAlt?: string) {
   const supabase = getSupabase();
   let imagePath: string | null = null;
   if (image && !postImageExtension(image)) throw new Error("Invalid image");
@@ -74,7 +68,9 @@ export async function createPost(post: Pick<PublishedPost, "title" | "descriptio
     if (!extension) throw new Error("Invalid image");
     imagePath = createPostImagePath(image);
     try {
-      const { error } = await supabase.storage.from(POST_IMAGES_BUCKET).upload(imagePath, image, { contentType: image.type, upsert: false });
+      const { error } = await supabase.storage
+        .from(POST_IMAGES_BUCKET)
+        .upload(imagePath, image, { contentType: image.type, upsert: false });
       if (error) throw error;
     } catch {
       // An interrupted upload can have succeeded even when no response arrived.
@@ -84,9 +80,17 @@ export async function createPost(post: Pick<PublishedPost, "title" | "descriptio
 
   let result;
   try {
-    result = await supabase.from("posts")
-      .insert({ ...post, image_caption: imagePath ? post.image_caption : null, body_format: "tiptap", image_path: imagePath, image_alt: imagePath ? imageAlt?.trim() || null : null })
-      .select("id").single();
+    result = await supabase
+      .from("posts")
+      .insert({
+        ...post,
+        image_caption: imagePath ? post.image_caption : null,
+        body_format: "tiptap",
+        image_path: imagePath,
+        image_alt: imagePath ? imageAlt?.trim() || null : null,
+      })
+      .select("id")
+      .single();
   } catch (error) {
     if (imagePath) throw new PostImageUncertainError();
     throw error;

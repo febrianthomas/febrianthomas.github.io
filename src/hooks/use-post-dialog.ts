@@ -11,19 +11,16 @@ import {
   prepareInlineImages,
   removeUnlinkedImages,
 } from "@/lib/post-inline-images";
-import type text from "@/content/en.json";
 import { PostUpdateUncertainError } from "@/lib/post-update";
-import {
-  createPost,
-  getPost,
-  PostImageUncertainError,
-  updatePost,
-  type PublishedPost,
-} from "@/lib/posts";
+import { createPost, getPost, PostImageUncertainError, updatePost } from "@/lib/posts";
 import { getSupabase } from "@/lib/supabase";
-import type { PostEditorValue } from "@/ui/components/PostEditor/PostEditor";
-
-type PostText = typeof text.post;
+import type {
+  PostEditorValue,
+  PostImagePreview,
+  PostText,
+  PublishedPost,
+  UsePostDialogOptions,
+} from "@/types/post";
 
 function mapPostSubmitError(submitError: unknown, isEditing: boolean, t: PostText) {
   if (submitError instanceof InlineImageLimitError) return t.contentImagesLimit;
@@ -38,12 +35,6 @@ function mapPostSubmitError(submitError: unknown, isEditing: boolean, t: PostTex
   return isEditing ? t.editError : t.publishError;
 }
 
-type UsePostDialogOptions = {
-  postId?: string;
-  onSaved?: (post: PublishedPost) => void;
-  t: PostText;
-};
-
 export function usePostDialog({ postId, onSaved, t }: UsePostDialogOptions) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -55,7 +46,7 @@ export function usePostDialog({ postId, onSaved, t }: UsePostDialogOptions) {
   const [removeImage, setRemoveImage] = useState(false);
   const [bodyChanged, setBodyChanged] = useState(false);
   const [savedWarning, setSavedWarning] = useState(false);
-  const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
+  const [preview, setPreview] = useState<PostImagePreview | null>(null);
   const [imageError, setImageError] = useState("");
   const [content, setContent] = useState<PostEditorValue>({ document: "", plainText: "" });
   const inlineFiles = useRef(new Map<string, File>());

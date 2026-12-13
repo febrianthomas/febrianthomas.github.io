@@ -1,42 +1,70 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { POST_IMAGES_BUCKET } from "../constants/post.ts";
-import { createPostImagePath } from "./post-image.ts";
-import { removeUnlinkedImages } from "./post-inline-images.ts";
+import { POST_IMAGES_BUCKET } from "@/constants/post";
+import { createPostImagePath } from "@/lib/post-image";
+import { removeUnlinkedImages } from "@/lib/post-inline-images";
+import type { PostUpdateInput, PostUpdateOriginal } from "@/types/post";
 
 export class PostUpdateUncertainError extends Error {}
 
-export async function updatePostRecord(client: SupabaseClient, original: { id: string; image_path: string | null; inline_image_paths: string[] }, values: { title: string; description: string; body: string; body_format: string; image_alt: string | null; image_caption: string | null; tags: string[]; featured: boolean; inline_image_paths: string[] }, image: File | null, removeImage: boolean) {
+export async function updatePostRecord(
+  client: SupabaseClient,
+  original: PostUpdateOriginal,
+  values: PostUpdateInput,
+  image: File | null,
+  removeImage: boolean,
+) {
   let newPath: string | null = null;
   if (image) {
     newPath = createPostImagePath(image);
     try {
-      const result = await client.storage.from(POST_IMAGES_BUCKET).upload(newPath, image, { contentType: image.type, upsert: false });
+      const result = await client.storage
+        .from(POST_IMAGES_BUCKET)
+        .upload(newPath, image, { contentType: image.type, upsert: false });
       if (result.error) throw result.error;
     } catch {
       throw new PostUpdateUncertainError();
     }
   }
   const imagePath = newPath ?? (removeImage ? null : original.image_path);
-  let query = client.from("posts").update({ ...values, image_path: imagePath, image_alt: imagePath ? values.image_alt : null, image_caption: imagePath ? values.image_caption : null }).eq("id", original.id);
+  let query = client
+    .from("posts")
+    .update({
+      ...values,
+      image_path: imagePath,
+      image_alt: imagePath ? values.image_alt : null,
+      image_caption: imagePath ? values.image_caption : null,
+    })
+    .eq("id", original.id);
   query = original.image_path ? query.eq("image_path", original.image_path) : query.is("image_path", null);
   let result;
   try {
-    result = await query.select("id,title,description,body,body_format,created_at,updated_at,image_path,image_alt,image_caption,tags,featured,inline_image_paths").maybeSingle();
+    result = await query
+      .select(
+        "id,title,description,body,body_format,created_at,updated_at,image_path,image_alt,image_caption,tags,featured,inline_image_paths",
+      )
+      .maybeSingle();
   } catch {
     throw new PostUpdateUncertainError();
   }
   if (result.error || !result.data) {
-    if (result.error && (result.status < 400 || result.status >= 500 || result.status === 408)) throw new PostUpdateUncertainError();
+    if (result.error && (result.status < 400 || result.status >= 500 || result.status === 408)) {
+      throw new PostUpdateUncertainError();
+    }
     if (newPath) {
       try {
         const cleanup = await client.storage.from(POST_IMAGES_BUCKET).remove([newPath]);
         if (cleanup.error || !cleanup.data?.length) throw new Error();
-      } catch { throw new PostUpdateUncertainError(); }
+      } catch {
+        throw new PostUpdateUncertainError();
+      }
     }
     throw result.error ?? new Error("Post was changed or is unavailable");
   }
   let cleanupFailed = false;
-  const unused = [...original.inline_image_paths.filter((path) => !values.inline_image_paths.includes(path)), ...(original.image_path && original.image_path !== imagePath ? [original.image_path] : [])];
+  const unused = [
+    ...original.inline_image_paths.filter((path) => !values.inline_image_paths.includes(path)),
+    ...(original.image_path && original.image_path !== imagePath ? [original.image_path] : []),
+  ];
   try {
     await removeUnlinkedImages(client, unused);
   } catch {

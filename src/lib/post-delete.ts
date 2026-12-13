@@ -1,9 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { removeUnlinkedImages } from "./post-inline-images.ts";
+import { removeUnlinkedImages } from "@/lib/post-inline-images";
+import type { PostDeleteTarget } from "@/types/post";
 
 export class PostImageDeleteError extends Error {}
 
-export async function deletePost(client: SupabaseClient, post: { id: string; image_path: string | null; inline_image_paths: string[] }) {
+export async function deletePost(client: SupabaseClient, post: PostDeleteTarget) {
   const { data, error } = await client.from("posts").delete().eq("id", post.id).select("image_path,inline_image_paths");
   if (error || !data?.length) {
     // A lost response can mean the deletion succeeded; check before retrying cleanup.

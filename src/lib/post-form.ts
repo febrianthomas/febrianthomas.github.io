@@ -1,8 +1,7 @@
-import { MAX_POST_BODY_LENGTH, MAX_POST_TAG_LENGTH, MAX_POST_TAGS } from "../constants/post.ts";
-import { postImageExtension } from "./post-image.ts";
-import { hasYoutubeVideo } from "./youtube.ts";
-
-const UUID_PATTERN = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+import { MAX_POST_BODY_LENGTH, MAX_POST_TAG_LENGTH, MAX_POST_TAGS, UUID_PATTERN } from "@/constants/post";
+import { postImageExtension } from "@/lib/post-image";
+import { hasYoutubeVideo } from "@/lib/youtube";
+import type { PostFormValidationError, PostValidationInput } from "@/types/post";
 
 export function isValidUuid(value: string | null): value is string {
   return Boolean(value && UUID_PATTERN.test(value));
@@ -23,8 +22,6 @@ export function arePostTagsValid(tags: string[]): boolean {
   return tags.length <= MAX_POST_TAGS && tags.every((tag) => tag.length <= MAX_POST_TAG_LENGTH);
 }
 
-type PostFormValidationError = "tagsInvalid" | "requiredFields" | "bodyTooLong" | "imageInvalid";
-
 export function extractPostFormValues(form: FormData) {
   return {
     title: String(form.get("title") ?? "").trim(),
@@ -36,15 +33,7 @@ export function extractPostFormValues(form: FormData) {
   };
 }
 
-export function validatePostInput(input: {
-  title: string;
-  description: string;
-  body: string;
-  plainText: string;
-  tags: string[];
-  checkBodyLength: boolean;
-  image: File | null;
-}): PostFormValidationError | null {
+export function validatePostInput(input: PostValidationInput): PostFormValidationError | null {
   if (!arePostTagsValid(input.tags)) return "tagsInvalid";
   if (!input.title || !input.description || (!input.plainText.trim() && !hasYoutubeVideo(input.body))) {
     return "requiredFields";
